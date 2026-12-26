@@ -1,0 +1,324 @@
+[
+  {
+    "file": "assets/images/buildings/building-01-main.webp",
+    "original": "Фото корпуса № 1 (1).jpg",
+    "group": "buildings",
+    "original_size": [
+      1024,
+      577
+    ],
+    "optimized_size": [
+      1024,
+      577
+    ],
+    "bytes": 194666
+  },
+  {
+    "file": "assets/images/buildings/building-02.webp",
+    "original": "Фото корпуса № 3.jpg",
+    "group": "buildings",
+    "original_size": [
+      807,
+      538
+    ],
+    "optimized_size": [
+      807,
+      538
+    ],
+    "bytes": 135968
+  },
+  {
+    "file": "assets/images/buildings/building-03.webp",
+    "original": "Фото корпуса № 1.jpg",
+    "group": "buildings",
+    "original_size": [
+      1800,
+      1200
+    ],
+    "optimized_size": [
+      1800,
+      1200
+    ],
+    "bytes": 342540
+  },
+  {
+    "file": "assets/images/buildings/building-04-b.webp",
+    "original": "Фото корпуса «Б».jpg",
+    "group": "buildings",
+    "original_size": [
+      807,
+      538
+    ],
+    "optimized_size": [
+      807,
+      538
+    ],
+    "bytes": 83056
+  },
+  {
+    "file": "assets/images/buildings/building-05.webp",
+    "original": "Фото корпуса № 6.jpg",
+    "group": "buildings",
+    "original_size": [
+      807,
+      538
+    ],
+    "optimized_size": [
+      807,
+      538
+    ],
+    "bytes": 130146
+  },
+  {
+    "file": "assets/images/buildings/building-06.webp",
+    "original": "Фото корпуса № 4.jpg",
+    "group": "buildings",
+    "original_size": [
+      807,
+      538
+    ],
+    "optimized_size": [
+      807,
+      538
+    ],
+    "bytes": 181160
+  },
+  {
+    "file": "assets/images/buildings/building-07.webp",
+    "original": "Фото корпуса № 7.jpg",
+    "group": "buildings",
+    "original_size": [
+      807,
+      538
+    ],
+    "optimized_size": [
+      807,
+      538
+    ],
+    "bytes": 119002
+  },
+  {
+    "file": "assets/images/dormitories/dormitory-01-blocks-4-5.webp",
+    "original": "Фото общежитий № 4, 5.jpg",
+    "group": "dormitories",
+    "original_size": [
+      807,
+      538
+    ],
+    "optimized_size": [
+      807,
+      538
+    ],
+    "bytes": 148182
+  },
+  {
+    "file": "assets/images/dormitories/dormitory-02-blocks-4-5.webp",
+    "original": "Фото общежитий № 4, 5 (1).jpg",
+    "group": "dormitories",
+    "original_size": [
+      1500,
+      1000
+    ],
+    "optimized_size": [
+      1500,
+      1000
+    ],
+    "bytes": 248976
+  },
+  {
+    "file": "assets/images/dormitories/dormitory-03-blocks-1-2.webp",
+    "original": "Фото общежитий № 1 и 2.jpg",
+    "group": "dormitories",
+    "original_size": [
+      1500,
+      1000
+    ],
+    "optimized_size": [
+      1500,
+      1000
+    ],
+    "bytes": 293182
+  },
+  {
+    "file": "assets/images/dormitories/dormitory-04-residential.webp",
+    "original": "Общий вид жилого корпуса.jpg",
+    "group": "dormitories",
+    "original_size": [
+      1500,
+      1000
+    ],
+    "optimized_size": [
+      1500,
+      1000
+    ],
+    "bytes": 378388
+  },
+  {
+    "file": "assets/images/student-life/event-01-gala-path.webp",
+    "original": "Общее фото участников гала-концерта «Путь».jpg",
+    "group": "student-life",
+    "original_size": [
+      2560,
+      1707
+    ],
+    "optimized_size": [
+      2000,
+      1334
+    ],
+    "bytes": 238894
+  },
+  {
+    "file": "assets/images/student-life/event-02-student-lounge.webp",
+    "original": "Фото встречи в «Гостиной ТвГУ».jpg",
+    "group": "student-life",
+    "original_size": [
+      1920,
+      1280
+    ],
+    "optimized_size": [
+      1920,
+      1280
+    ],
+    "bytes": 139548
+  },
+  {
+    "file": "assets/images/student-life/event-03-performance.webp",
+    "original": "Фото выступления.jpg",
+    "group": "student-life",
+    "original_size": [
+      6192,
+      4128
+    ],
+    "optimized_size": [
+      2000,
+      1333
+    ],
+    "bytes": 148228
+  },
+  {
+    "file": "assets/images/student-life/event-04-together-concert.webp",
+    "original": "Фото концерта с надписью «Вместе».jpg",
+    "group": "student-life",
+    "original_size": [
+      5111,
+      3407
+    ],
+    "optimized_size": [
+      2000,
+      1333
+    ],
+    "bytes": 167246
+  },
+  {
+    "file": "assets/images/student-life/event-05-stage.webp",
+    "original": "Кадр с выступления.jpg",
+    "group": "student-life",
+    "original_size": [
+      2560,
+      1707
+    ],
+    "optimized_size": [
+      2000,
+      1334
+    ],
+    "bytes": 170454
+  },
+  {
+    "file": "assets/images/directions/data-science.webp",
+    "original": "Картинки с направлениями.zip::data-science.webp",
+    "group": "directions",
+    "original_size": [
+      372,
+      504
+    ],
+    "optimized_size": [
+      372,
+      504
+    ],
+    "bytes": 30672
+  },
+  {
+    "file": "assets/images/directions/economics.webp",
+    "original": "Картинки с направлениями.zip::economics.webp",
+    "group": "directions",
+    "original_size": [
+      372,
+      508
+    ],
+    "optimized_size": [
+      372,
+      508
+    ],
+    "bytes": 25730
+  },
+  {
+    "file": "assets/images/directions/history.webp",
+    "original": "Картинки с направлениями.zip::history.webp",
+    "group": "directions",
+    "original_size": [
+      378,
+      508
+    ],
+    "optimized_size": [
+      378,
+      508
+    ],
+    "bytes": 27468
+  },
+  {
+    "file": "assets/images/directions/humanities.webp",
+    "original": "Картинки с направлениями.zip::humanities.webp",
+    "group": "directions",
+    "original_size": [
+      378,
+      504
+    ],
+    "optimized_size": [
+      378,
+      504
+    ],
+    "bytes": 24326
+  },
+  {
+    "file": "assets/images/directions/biology.webp",
+    "original": "Картинки с направлениями.zip::biology.webp",
+    "group": "directions",
+    "original_size": [
+      379,
+      504
+    ],
+    "optimized_size": [
+      379,
+      504
+    ],
+    "bytes": 26016
+  },
+  {
+    "file": "assets/images/directions/chemistry.webp",
+    "original": "Картинки с направлениями.zip::chemistry.webp",
+    "group": "directions",
+    "original_size": [
+      372,
+      508
+    ],
+    "optimized_size": [
+      372,
+      508
+    ],
+    "bytes": 21752
+  },
+  {
+    "file": "assets/images/about/tver-panorama.webp",
+    "original": "Панорама Твери с воздуха.jpg",
+    "group": "about-panorama",
+    "original_size": [
+      2000,
+      1125
+    ],
+    "optimized_size": [
+      2000,
+      1125
+    ],
+    "bytes": 556730
+  }
+]

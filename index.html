@@ -1,0 +1,454 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#071a48">
+  <meta name="description" content="Тверской государственный университет — образование, наука, студенческая жизнь и возможности для будущего.">
+  <title>ТвГУ — твой гарант успеха</title>
+  <link rel="icon" href="./assets/favicon/favicon.svg" type="image/svg+xml">
+  <link rel="icon" href="./assets/favicon/favicon.ico" type="image/x-icon">
+  <link rel="icon" href="./assets/favicon/favicon.png" type="image/png" sizes="256x256">
+  <link rel="apple-touch-icon" href="./assets/favicon/favicon.png">
+  <link rel="stylesheet" href="./css/styles.css">
+  <link rel="stylesheet" href="./css/responsive.css">
+  <link rel="stylesheet" href="./css/refinements.css">
+  <link rel="stylesheet" href="./css/student-game.css">
+  <script defer src="./js/data.js"></script>
+  <script defer src="./js/galleries.js"></script>
+  <script defer src="./js/catalog.js"></script>
+  <script defer src="./js/main.js"></script>
+  <script defer src="./js/student-game.js"></script>
+</head>
+<body>
+  <a class="skip-link" href="#main">Перейти к содержимому</a>
+  <header class="site-header" id="siteHeader">
+    <a class="header-brand" href="#home" aria-label="Тверской государственный университет — на главную">
+      <img src="./assets/logo/tvsu-symbol.svg" width="26" height="35" alt="">
+      <span>Тверской государственный<br>университет</span>
+    </a>
+    <button class="menu-toggle" id="menuToggle" type="button" aria-expanded="false" aria-controls="mainNav" aria-label="Открыть меню">
+      <span></span><span></span>
+    </button>
+    <nav class="main-nav" id="mainNav" aria-label="Основная навигация">
+      <a href="#home" class="nav-link is-active">Главная</a>
+      <a href="#about" class="nav-link">О вузе</a>
+      <a href="#directions" class="nav-link">Направления</a>
+      <a href="#programs" class="nav-link">Программы</a>
+      <a href="#dormitories" class="nav-link">Общежития</a>
+      <a href="#life" class="nav-link">Студенческая жизнь</a>
+      <a href="#contacts" class="nav-link nav-contact">Контакты <span aria-hidden="true">↗</span></a>
+    </nav>
+  </header>
+
+  <main id="main">
+    <section class="hero-scroll" id="home" aria-label="Главная">
+      <div class="hero-stage">
+        <div class="hero-orbit hero-orbit-one"></div>
+        <div class="hero-orbit hero-orbit-two"></div>
+        <div class="hero-grid"></div>
+        <div class="ambient-field" aria-hidden="true">
+          <span class="ambient-spot ambient-spot-a"></span><span class="ambient-spot ambient-spot-b"></span>
+          <span class="ambient-spot ambient-spot-c"></span><span class="ambient-spot ambient-spot-d"></span>
+        </div>
+        <svg class="neon-trails" viewBox="0 0 1440 900" preserveAspectRatio="none" aria-hidden="true">
+          <defs><linearGradient id="heroTrailGradient" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#78dfff"/><stop offset=".62" stop-color="#4c8eff"/><stop offset="1" stop-color="#e10447"/></linearGradient></defs>
+          <path d="M-80 250 C110 150 170 330 310 280 S470 125 580 190" />
+          <path d="M890 160 C1015 95 1080 210 1190 165 S1350 85 1510 140" />
+          <path d="M-70 720 C110 635 175 760 300 700 S465 595 575 665" />
+          <path d="M1000 760 C1120 680 1190 820 1300 745 S1400 650 1510 700" />
+        </svg>
+        <div class="hero-content" id="heroContent">
+          <div class="hero-copy">
+            <div class="phrase-window" aria-live="polite" aria-atomic="true">
+              <div class="phrase-track" id="phraseTrack">
+                <p class="hero-phrase">Исследуем новое&nbsp;— развиваем Россию</p>
+              </div>
+            </div>
+            <p class="hero-subcopy">Место, где знания становятся идеями, идеи — проектами, а твой интерес превращается в профессиональный путь.</p>
+            <a class="hero-link" href="#about">Познакомиться с университетом <span aria-hidden="true">↓</span></a>
+          </div>
+          <div class="hero-brand-zone">
+            <div class="hero-brand-panel" id="heroBrandPanel">
+              <p class="hero-university-name">Тверской государственный<br>университет</p>
+              <img class="hero-symbol" id="heroSymbol" src="./assets/logo/tvsu-symbol.svg" width="196" height="260" alt="Графический знак ТвГУ">
+            </div>
+          </div>
+        </div>
+        <div class="hero-ribbons" id="heroRibbons" aria-label="Факультеты и образовательные программы">
+          <div class="ticker ticker-faculties" aria-label="Факультеты и институты">
+            <div class="ticker-track" id="facultyTicker"></div>
+          </div>
+          <div class="ticker ticker-programs" aria-label="Образовательные программы">
+            <div class="ticker-track" id="programTicker"></div>
+          </div>
+        </div>
+        <div class="hero-bottom-note"><span class="hero-bottom-dot"></span>Тверь · Россия</div>
+      </div>
+    </section>
+
+    <section class="section about-section" id="about">
+      <div class="section-shell">
+        <div class="about-intro-panel">
+          <div class="about-heading">
+            <div class="section-kicker">ТвГУ сегодня</div>
+            <h1><span class="about-title-line">Твой гарант</span><br><span class="text-outline">успеха</span></h1>
+          </div>
+          <div class="about-intro-grid">
+            <div class="about-main-copy">
+              <p class="lead-paragraph">Тверской государственный университет — пространство, где академические традиции встречаются с новыми технологиями, а фундаментальные знания становятся опорой для смелых решений.</p>
+              <p>В ТвГУ можно выбрать собственную траекторию: исследовать, создавать, преподавать, работать с данными, языками, обществом и природой. Университет объединяет разные научные школы и профессиональные сообщества — здесь можно найти единомышленников и сделать первые шаги в выбранной сфере.</p>
+            </div>
+            <aside class="opportunity-panel" aria-label="Возможности студенческой жизни">
+              <div class="opportunity-pills" id="opportunityPills">
+                <span class="opportunity-pill">Кафедры</span>
+                <span class="opportunity-pill">Лекции</span>
+                <span class="opportunity-pill">Мастер-классы</span>
+                <span class="opportunity-pill">Внеучебная жизнь</span>
+                <span class="opportunity-pill">Проектные интенсивы</span>
+                <span class="opportunity-pill">Воркшопы</span>
+                <span class="opportunity-pill">Стажировки</span>
+                <span class="opportunity-pill">Кейс-чемпионаты</span>
+                <span class="opportunity-pill">Олимпиады</span>
+                <span class="opportunity-pill">Хакатоны</span>
+                <span class="opportunity-pill">Грантовые конкурсы</span>
+                <span class="opportunity-pill">Стипендии</span>
+                <span class="opportunity-pill">Научные лаборатории</span>
+                <span class="opportunity-pill">Студенческие объединения</span>
+                <span class="opportunity-pill">Волонтёрские инициативы</span>
+              </div>
+              <div class="opportunity-caption">
+                <div class="caption-mark"></div>
+                <p>Университетская жизнь не заканчивается после лекций. Это встречи с практиками, командные проекты, исследования, творческие инициативы и возможность попробовать себя в разных ролях.</p>
+              </div>
+            </aside>
+          </div>
+        </div>
+        <div class="history-strip">
+          <div class="history-title">
+            <span class="section-kicker">История в движении</span>
+            <h2>Больше века<br>открытий и перемен</h2>
+          </div>
+          <div class="history-timeline">
+            <article class="timeline-item"><span class="timeline-year">1870</span><p>В Твери открывается женская учительская школа П. П. Максимовича — начало будущей университетской истории.</p></article>
+            <article class="timeline-item"><span class="timeline-year">1917–1921</span><p>Формируется учительский институт, затем педагогический институт — первый вуз Тверского края.</p></article>
+            <article class="timeline-item"><span class="timeline-year">1971</span><p>На базе педагогического института создаётся Калининский государственный университет.</p></article>
+            <article class="timeline-item"><span class="timeline-year">1990</span><p>Городу возвращается имя Тверь, а университет получает современное название — Тверской государственный университет.</p></article>
+          </div>
+        </div>
+
+        <div class="geo-section">
+          <div class="geo-copy">
+            <div class="section-kicker">Город как преимущество</div>
+            <h2>Тверь — между<br>двумя столицами</h2>
+            <p>Ты учишься и строишь свою студенческую жизнь в Твери — городе с собственным ритмом, университетским сообществом и культурной средой. При этом Москва и Санкт-Петербург остаются доступными направлениями для поездок, новых впечатлений и расширения кругозора.</p>
+            <p>Конференции, форумы, образовательные события, музеи, выставки и встречи с профессиональным сообществом не ограничиваются одним городом. Тверь может стать удобной отправной точкой, позволяющей сочетать близкое университетское окружение с более широкими возможностями страны.</p>
+            <div class="geo-route-labels"><span><i class="route-dot route-dot-tver"></i>Тверь — твоя база</span><span><i class="route-dot"></i>Москва</span><span><i class="route-dot"></i>Санкт-Петербург</span></div>
+          </div>
+          <div class="geo-visual" aria-label="Схема расположения Твери между Москвой и Санкт-Петербургом">
+            <svg viewBox="0 0 640 430" role="img" aria-labelledby="mapTitle mapDesc">
+              <title id="mapTitle">Тверь между Москвой и Санкт-Петербургом</title>
+              <desc id="mapDesc">Условная схема: Санкт-Петербург расположен северо-западнее Твери, Москва — юго-восточнее.</desc>
+              <defs>
+                <linearGradient id="routeGradient" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#75d7ff"/><stop offset="1" stop-color="#e10447"/></linearGradient>
+                <radialGradient id="tverHalo"><stop stop-color="#7bdcff" stop-opacity=".32"/><stop offset="1" stop-color="#7bdcff" stop-opacity="0"/></radialGradient>
+              </defs>
+              <path class="map-outline" d="M65 98 118 63 186 70 219 38 288 54 343 33 405 63 468 52 542 99 570 160 540 218 563 280 510 331 465 375 394 362 328 392 270 363 206 381 155 333 97 302 68 241 42 178Z"/>
+              <path class="map-road" d="M120 130Q240 165 316 230T482 330"/>
+              <path class="map-road map-road-alt" d="M120 130Q240 165 316 230T482 330"/>
+              <path class="map-route route-spb" d="M150 105Q230 135 318 225"/>
+              <path class="map-route route-msk" d="M318 225Q408 276 492 332"/>
+              <circle class="map-halo" cx="318" cy="225" r="100" fill="url(#tverHalo)"/>
+              <g class="map-city city-spb"><circle cx="150" cy="105" r="9"/><circle cx="150" cy="105" r="20"/><text x="88" y="78">Санкт-Петербург</text></g>
+              <g class="map-city city-tver"><circle cx="318" cy="225" r="13"/><circle cx="318" cy="225" r="28"/><text x="340" y="218">Тверь</text><text x="340" y="241" class="city-note">место учёбы</text></g>
+              <g class="map-city city-msk"><circle cx="492" cy="332" r="9"/><circle cx="492" cy="332" r="20"/><text x="512" y="350">Москва</text></g>
+            </svg>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section directions-section" id="directions">
+      <div class="section-shell">
+        <div class="section-heading directions-heading">
+          <div class="directions-heading-main"><div class="section-kicker">Найди своё</div><h2>Направления,<br>которые открывают мир</h2></div>
+          <p>Выбери область интереса — и перейди к программам, которые помогут превратить любопытство в профессию.</p>
+        </div>
+        <div class="directions-grid" id="directionsGrid">
+          <button class="direction-card direction-card-large" type="button" data-direction="law">
+            <img src="./assets/images/directions/law.webp" alt="Студенты изучают юридические документы в зале с символом правосудия" loading="lazy"><span class="direction-title">Право</span><span class="direction-arrow">↗</span>
+          </button>
+          <button class="direction-card" type="button" data-direction="digital">
+            <img src="./assets/images/directions/data-science.webp" alt="Студентка анализирует данные на цифровых экранах" loading="lazy"><span class="direction-title">Цифровые технологии</span><span class="direction-arrow">↗</span>
+          </button>
+          <button class="direction-card" type="button" data-direction="biology">
+            <img src="./assets/images/directions/biology.webp" alt="Студентка проводит исследование в биологической лаборатории" loading="lazy"><span class="direction-title">Биология и экология</span><span class="direction-arrow">↗</span>
+          </button>
+          <button class="direction-card" type="button" data-direction="economics">
+            <img src="./assets/images/directions/economics.webp" alt="Студенты совместно анализируют экономические данные" loading="lazy"><span class="direction-title">Экономика и управление</span><span class="direction-arrow">↗</span>
+          </button>
+          <button class="direction-card" type="button" data-direction="psychology">
+            <img src="./assets/images/directions/psychology.webp" alt="Студентка ведёт записи во время беседы с собеседницей" loading="lazy"><span class="direction-title">Психология</span><span class="direction-arrow">↗</span>
+          </button>
+          <button class="direction-card direction-card-tall" type="button" data-direction="languages">
+            <img src="./assets/images/directions/humanities.webp" alt="Студентка изучает гуманитарную литературу в библиотеке" loading="lazy"><span class="direction-title">Языки и коммуникации</span><span class="direction-arrow">↗</span>
+          </button>
+          <button class="direction-card" type="button" data-direction="history">
+            <img src="./assets/images/directions/history.webp" alt="Студент изучает историческую карту в библиотеке" loading="lazy"><span class="direction-title">История и культура</span><span class="direction-arrow">↗</span>
+          </button>
+          <button class="direction-card" type="button" data-direction="education">
+            <img src="./assets/images/directions/pedagogy.webp" alt="Преподаватель ведёт занятие перед аудиторией студентов" loading="lazy"><span class="direction-title">Педагогика</span><span class="direction-arrow">↗</span>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <section class="section programs-section" id="programs">
+      <div class="section-shell">
+        <div class="section-heading programs-heading">
+          <div><div class="section-kicker">Твоя образовательная траектория</div><h2>Выбирай программу</h2></div>
+          <a class="text-link" href="https://tversu.ru/programs" target="_blank" rel="noopener">Полный каталог ТвГУ <span aria-hidden="true">↗</span></a>
+        </div>
+        <p class="section-intro">Найди программу по названию, факультету и предметам ЕГЭ. Нажми на карточку, чтобы увидеть минимальные требования, опубликованные для приёмной кампании 2026 года.</p>
+        <div class="catalog-panel" id="programFinder">
+          <div class="catalog-search-row">
+            <label class="search-field"><span class="visually-hidden">Поиск по программам</span><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.8" cy="10.8" r="6.8"/><path d="m16 16 5 5"/></svg><input id="programSearch" type="search" placeholder="Поиск по названию программы или профилю"></label>
+            <label class="select-field"><span class="visually-hidden">Факультет или институт</span><select id="facultyFilter"><option value="">Все факультеты и институты</option></select></label>
+          </div>
+          <div class="catalog-filter-row">
+            <fieldset class="subject-filter"><legend>Предметы ЕГЭ</legend><div class="subject-options" id="subjectOptions"></div></fieldset>
+            <label class="score-filter"><span>Сумма баллов ЕГЭ</span><input id="scoreFilter" type="number" min="0" max="400" inputmode="numeric" placeholder="Например, 220"></label>
+            <label class="study-filter"><span>Основа обучения</span><select id="admissionType"><option value="any">Любая</option><option value="budget">Бюджет</option><option value="paid">Платное</option></select></label>
+            <button type="button" class="reset-button" id="resetFilters">Сбросить фильтры <span aria-hidden="true">↺</span></button>
+          </div>
+          <div class="catalog-result-line"><span id="resultCount">Подборка программ</span><span id="activeFilterLabel">2026 · минимальные баллы ЕГЭ</span></div>
+          <div class="program-grid" id="programGrid" aria-live="polite"></div>
+          <div class="empty-state" id="emptyState" hidden><strong>По этим параметрам программ не найдено</strong><span>Измени предметы, сумму баллов или запрос — и попробуй ещё раз.</span></div>
+          <p class="catalog-note">Минимальные баллы — это порог для участия в конкурсе, а не проходной балл и не гарантия зачисления. Фильтр по сумме сравнивает результат с минимальной суммой по одному допустимому варианту предметов; он не заменяет проверку правил приёма и индивидуального набора ЕГЭ.</p>
+        </div>
+        <div class="programs-source-note"><span class="source-mark">i</span><p>Это проверенная подборка программ, а не весь перечень университета. Условия кампании 2026 года могут отличаться от правил следующего набора. Перед подачей документов проверь требования на <a href="https://priem.tversu.ru/pages/3713" target="_blank" rel="noopener">официальном сайте приёмной комиссии</a>.</p></div>
+
+        <div class="buildings-subsection" id="buildings">
+          <div class="subsection-heading"><div><div class="section-kicker">Пространство для учёбы</div><h3>Университетские корпуса</h3></div></div>
+          <div class="gallery gallery-wide" data-gallery="buildings">
+            <div class="gallery-image-wrap"><img class="gallery-image" src="./assets/images/buildings/building-01-main.webp" alt="Учебный корпус ТвГУ, фасад исторического здания" loading="lazy"><div class="gallery-overlay"><span class="gallery-label">Учебные корпуса</span><span class="gallery-counter">1 / 7</span></div></div>
+            <div class="gallery-controls" role="group" aria-label="Навигация по фотографиям"><button class="gallery-prev" type="button" aria-label="Предыдущее фото">←</button><div class="gallery-pages" role="group" aria-label="Выбор страницы фотографии"></div><button class="gallery-next" type="button" aria-label="Следующее фото">→</button></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section dorm-section" id="dormitories">
+      <div class="section-shell dorm-layout">
+        <div class="dorm-copy">
+          <div class="section-kicker">Жить и учиться в Твери</div>
+          <h2>Общежития<br>ТвГУ</h2>
+          <p class="lead-paragraph">Для иногородних студентов университет располагает несколькими общежитиями с разными форматами размещения — от секционного до квартирного.</p>
+          <p>Студенческий городок включает корпуса А, В, Г и жилые корпуса № 1–5. Варианты размещения — отдельные комнаты в секциях, а также одно-, двух- и трёхкомнатные квартиры. Условия проживания и доступность мест зависят от действующих правил заселения и наличия мест.</p>
+          <div class="dorm-details">
+            <details><summary>Какие есть варианты размещения?</summary><p>Корпус В — секционного типа; корпуса 1–5 — квартирного типа. Проектная вместимость: корпус А — 51 место, В — 334, Г — 317, корпуса 1–2 — 681, корпус 3 — 332, корпуса 4–5 — 684 места. Эти значения характеризуют вместимость корпусов и не отражают количество свободных мест на дату заселения. В корпусах 4 и 5 предусмотрены буфет, медицинский пункт, актовый и спортивный залы.</p></details>
+            <details><summary>Как предоставляется место?</summary><p>Наличие права на проживание и порядок заселения нужно уточнять у администрации кампуса после получения информации о зачислении. Не откладывай обращение: количество мест ограничено.</p></details>
+            <details><summary>Куда обратиться?</summary><p>Администрация студенческого кампуса: <a href="mailto:campus@tversu.ru">campus@tversu.ru</a>, Тверь, Студенческий переулок, 12. Дополнительная информация о студенческом кампусе доступна на сайте кампуса.</p></details>
+          </div>
+          <a class="text-link" href="https://campus.departments.tversu.ru/" target="_blank" rel="noopener">Официальный сайт кампуса <span aria-hidden="true">↗</span></a>
+        </div>
+        <div class="dorm-gallery-wrap">
+          <div class="gallery gallery-dorm" data-gallery="dormitories">
+            <div class="gallery-image-wrap"><img class="gallery-image" src="./assets/images/dormitories/dormitory-01-blocks-4-5.webp" alt="Общежития ТвГУ, корпуса 4 и 5" loading="lazy"><div class="gallery-overlay"><span class="gallery-label">Студенческий кампус</span><span class="gallery-counter">1 / 4</span></div></div>
+            <div class="gallery-controls" role="group" aria-label="Навигация по фотографиям"><button class="gallery-prev" type="button" aria-label="Предыдущее фото">←</button><div class="gallery-pages" role="group" aria-label="Выбор страницы фотографии"></div><button class="gallery-next" type="button" aria-label="Следующее фото">→</button></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section life-section" id="life">
+      <div class="section-shell">
+        <div class="life-gallery-grid">
+          <div class="life-gallery-copy"><div class="section-kicker">В кадре — университет</div><h3>Твоя история<br>тоже здесь</h3><p>Сцена, концерты, встречи и пространство для совместной работы. Фотографии из архива университета можно листать — мы сохранили все кадры этой тематической группы.</p></div>
+          <div class="gallery gallery-life" data-gallery="student-life">
+            <div class="gallery-image-wrap"><img class="gallery-image" src="./assets/images/student-life/event-01-gala-path.webp" alt="Участники гала-концерта «Путь» в ТвГУ" loading="lazy"><div class="gallery-overlay"><span class="gallery-label">Студенческие события</span><span class="gallery-counter">1 / 6</span></div></div>
+            <div class="gallery-controls" role="group" aria-label="Навигация по фотографиям"><button class="gallery-prev" type="button" aria-label="Предыдущее фото">←</button><div class="gallery-pages" role="group" aria-label="Выбор страницы фотографии"></div><button class="gallery-next" type="button" aria-label="Следующее фото">→</button></div>
+          </div>
+        </div>
+        <div class="section-heading heading-row">
+          <div><div class="section-kicker">За пределами расписания</div><h2>Жизнь, в которой<br>есть место твоим идеям</h2></div>
+        </div>
+        <div class="life-feature-grid">
+          <article class="life-feature">
+            <div class="life-feature-icon">↗</div><h3>Точка кипения</h3>
+            <p>Открытое пространство коллективной работы, где студенты, исследователи, предприниматели и представители общественных организаций могут встречаться, собирать команды, обсуждать идеи и запускать проекты.</p>
+            <a href="https://tversu.ru/tips-for-students/education" target="_blank" rel="noopener" class="text-link">О пространстве <span aria-hidden="true">↗</span></a>
+          </article>
+          <article class="life-feature life-feature-accent">
+            <div class="life-feature-icon">✳</div><h3>События и инициативы</h3>
+            <p>В университете проходят форумы, карьерные встречи, образовательные дискуссии, творческие концерты и студенческие проекты. Например, в декабре 2026 года здесь прошли форум «Первый шаг» и День карьеры с участием работодателей — от телекоммуникационных компаний до специалистов по корпоративному обучению.</p>
+            <div class="program-detail-links"><a href="https://tversu.ru/news/43591" target="_blank" rel="noopener">Форум «Первый шаг» ↗</a><a href="https://geo.tversu.ru/news/43568" target="_blank" rel="noopener">День карьеры ↗</a></div>
+          </article>
+          <article class="life-feature">
+            <div class="life-feature-icon">◎</div><h3>Диалог с практиками</h3>
+            <p>Студенты встречаются с представителями бизнеса, культуры, науки и общественной жизни. В 2026 году ТвГУ посетила основательница Wildberries Татьяна Ким; в университете также проходила встреча студентов с Романом Путиным в формате открытого разговора.</p>
+            <a href="https://tversu.ru/news/42764" target="_blank" rel="noopener" class="text-link">О встрече в «Гостиной ТвГУ» <span aria-hidden="true">↗</span></a>
+          </article>
+        </div>
+
+      </div>
+    </section>
+
+    <section class="section tvsu-game-section" id="student-journey" aria-labelledby="studentJourneyTitle">
+      <div class="section-shell tvsu-game-shell">
+        <div class="tvg-heading">
+          <div class="section-kicker">ТвГУ в формате игры</div>
+          <h2 id="studentJourneyTitle">Пройди путь студента<br><span>ТвГУ</span></h2>
+          <p>От первого шага в университете до выпускного — проживи несколько лет студенческой жизни за несколько игровых минут.</p>
+        </div>
+
+        <div class="tvg-game-frame" data-student-game>
+          <div class="tvg-game-topbar">
+            <div class="tvg-game-name"><span class="tvg-live-dot" aria-hidden="true"></span><span>Твой путь студента</span></div>
+            <div class="tvg-stage-meta"><span data-game-stage-label>Выбор персонажа</span><span class="tvg-stage-count" data-game-stage-count>0 / 13</span></div>
+            <div class="tvg-progress-track" role="progressbar" aria-label="Прогресс прохождения" aria-valuemin="0" aria-valuemax="13" aria-valuenow="0" data-game-progress><span data-game-progress-bar></span></div>
+          </div>
+
+          <div class="tvg-viewport">
+            <canvas class="tvg-canvas" data-game-canvas tabindex="0" aria-label="Пиксельная игра: управляй персонажем, прыгай по платформам и проходи этапы студенческой жизни ТвГУ.">
+              Ваш браузер не поддерживает Canvas. Обновите браузер, чтобы сыграть в интерактивную историю.
+            </canvas>
+
+            <div class="tvg-overlay tvg-start-overlay" data-game-start>
+              <div class="tvg-start-card">
+                <div class="tvg-card-kicker">Твоя история начинается здесь</div>
+                <h3>Выбери своего героя</h3>
+                <p class="tvg-card-intro">Впереди 13 остановок: от поступления и первых лекций до практики и выпускного.</p>
+                <div class="tvg-character-choices" role="group" aria-label="Выбор персонажа">
+                  <button class="tvg-character-choice is-selected" type="button" data-player-choice="male" aria-pressed="true">
+                    <canvas width="48" height="58" data-character-preview="male" aria-hidden="true"></canvas>
+                    <span><strong>Юноша</strong><small>Выбрать героя</small></span>
+                    <span class="tvg-choice-check" aria-hidden="true">✓</span>
+                  </button>
+                  <button class="tvg-character-choice" type="button" data-player-choice="female" aria-pressed="false">
+                    <canvas width="48" height="58" data-character-preview="female" aria-hidden="true"></canvas>
+                    <span><strong>Девушка</strong><small>Выбрать героиню</small></span>
+                    <span class="tvg-choice-check" aria-hidden="true">✓</span>
+                  </button>
+                </div>
+                <div class="tvg-start-actions">
+                  <button class="tvg-primary-button" type="button" data-game-start-button>Начать игру <span aria-hidden="true">→</span></button>
+                  <button class="tvg-secondary-button" type="button" data-game-resume hidden>Продолжить прохождение</button>
+                </div>
+                <div class="tvg-controls-hint" aria-label="Управление игрой">
+                  <div class="tvg-control-line"><strong>Движение:</strong><span class="tvg-control-groups"><span class="tvg-control-group"><kbd>←</kbd><kbd>→</kbd></span><span class="tvg-control-group"><kbd>A</kbd><kbd>D</kbd><small>английская раскладка</small></span><span class="tvg-control-group"><kbd>Ф</kbd><kbd>В</kbd><small>русская раскладка</small></span></span></div>
+                  <div class="tvg-control-line"><strong>Прыжок:</strong><span class="tvg-control-groups"><span class="tvg-control-group"><kbd>↑</kbd><kbd>Пробел</kbd></span><span class="tvg-control-group"><kbd>W</kbd><small>английская раскладка</small></span><span class="tvg-control-group"><kbd>Ц</kbd><small>русская раскладка</small></span></span></div>
+                  <div class="tvg-control-line"><strong>Взаимодействие:</strong><span class="tvg-control-groups"><span class="tvg-control-group"><kbd>E</kbd><small>английская раскладка</small></span><span class="tvg-control-group"><kbd>У</kbd><small>русская раскладка</small></span></span></div>
+                </div>
+              </div>
+            </div>
+
+            <div class="tvg-overlay tvg-dialog-overlay" data-game-dialog hidden>
+              <section class="tvg-dialog-card" role="dialog" aria-modal="true" aria-labelledby="gameDialogTitle" aria-describedby="gameDialogText">
+                <div class="tvg-dialog-topline"><span data-game-dialog-step>Этап 1 из 13</span><button class="tvg-close-button" type="button" data-game-close-dialog aria-label="Закрыть диалог" title="Закрыть"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6.5 6.5 17.5 17.5M17.5 6.5 6.5 17.5" /></svg></button></div>
+                <h3 id="gameDialogTitle" data-game-dialog-title>Поступление в Тверской государственный университет</h3>
+                <p id="gameDialogText" data-game-dialog-text></p>
+                <button class="tvg-primary-button tvg-continue-button" type="button" data-game-continue>Продолжить <span aria-hidden="true">→</span></button>
+              </section>
+            </div>
+
+            <div class="tvg-overlay tvg-puzzle-overlay" data-game-puzzle hidden>
+              <section class="tvg-mechanic-card" role="dialog" aria-modal="true" aria-labelledby="gamePuzzleTitle">
+                <div class="tvg-dialog-topline"><span>Интерактивная задача</span><button class="tvg-close-button" type="button" data-game-close-puzzle aria-label="Закрыть головоломку" title="Закрыть"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6.5 6.5 17.5 17.5M17.5 6.5 6.5 17.5" /></svg></button></div>
+                <h3 id="gamePuzzleTitle">Собери лестничный переход</h3>
+                <p>Повтори последовательность цветов с верхней панели. Нажимай на ячейки нижней панели, чтобы менять их цвет.</p>
+                <div class="tvg-color-sequence" aria-label="Образец последовательности">
+                  <span class="tvg-color-swatch is-red" aria-label="Красный"></span>
+                  <span class="tvg-color-swatch is-blue" aria-label="Синий"></span>
+                  <span class="tvg-color-swatch is-yellow" aria-label="Жёлтый"></span>
+                </div>
+                <div class="tvg-puzzle-cells" role="group" aria-label="Твоя последовательность">
+                  <button type="button" data-puzzle-cell="0" aria-label="Первая ячейка: не выбрана">?</button>
+                  <button type="button" data-puzzle-cell="1" aria-label="Вторая ячейка: не выбрана">?</button>
+                  <button type="button" data-puzzle-cell="2" aria-label="Третья ячейка: не выбрана">?</button>
+                </div>
+                <p class="tvg-mechanic-feedback" data-puzzle-feedback aria-live="polite">Выбери цвет для каждой ячейки.</p>
+                <div class="tvg-mechanic-actions">
+                  <button class="tvg-secondary-button" type="button" data-puzzle-reset>Очистить</button>
+                  <button class="tvg-primary-button" type="button" data-puzzle-check>Проверить</button>
+                </div>
+              </section>
+            </div>
+
+            <div class="tvg-overlay tvg-quiz-overlay" data-game-quiz hidden>
+              <section class="tvg-mechanic-card" role="dialog" aria-modal="true" aria-labelledby="gameQuizTitle">
+                <div class="tvg-dialog-topline"><span>История университета</span><button class="tvg-close-button" type="button" data-game-close-quiz aria-label="Закрыть вопрос" title="Закрыть"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6.5 6.5 17.5 17.5M17.5 6.5 6.5 17.5" /></svg></button></div>
+                <h3 id="gameQuizTitle">Открой путь на верхний уровень</h3>
+                <p>С какого года Тверской государственный университет ведёт свою историю?</p>
+                <label class="tvg-year-label" for="gameHistoryYear">Укажи год</label>
+                <input class="tvg-year-input" id="gameHistoryYear" data-game-year-input type="text" inputmode="numeric" pattern="[0-9]*" maxlength="4" autocomplete="off" placeholder="Введи год основания">
+                <button class="tvg-hint-button" type="button" data-game-year-hint-button>Подсказка</button>
+                <p class="tvg-year-hint" data-game-year-hint hidden>Подсказку можно найти во втором разделе лендинга — «О вузе». Обрати внимание на исторические сведения о становлении университета.</p>
+                <p class="tvg-mechanic-feedback" data-game-year-feedback aria-live="polite">Введи год и проверь ответ. Попытки не ограничены.</p>
+                <div class="tvg-mechanic-actions">
+                  <button class="tvg-primary-button" type="button" data-game-year-submit>Ответить</button>
+                </div>
+              </section>
+            </div>
+
+            <div class="tvg-overlay tvg-finale-overlay" data-game-finale hidden>
+              <section class="tvg-finale-card" role="dialog" aria-modal="true" aria-labelledby="gameFinalTitle" aria-describedby="gameFinalText">
+                <div class="tvg-finale-medal" aria-hidden="true">✦</div>
+                <div class="tvg-card-kicker">История продолжается</div>
+                <h3 id="gameFinalTitle" data-game-final-title>Выпускник ТвГУ!</h3>
+                <p id="gameFinalText" data-game-final-text></p>
+                <button class="tvg-primary-button" type="button" data-game-restart>Пройти ещё раз <span aria-hidden="true">↻</span></button>
+              </section>
+            </div>
+
+            <div class="tvg-context-toast" data-game-context-toast role="status" aria-live="polite" hidden></div>
+            <div class="tvg-action-hint" data-game-action-hint hidden>Нажми <kbd>E</kbd>, чтобы взаимодействовать</div>
+          </div>
+
+          <div class="tvg-touch-controls" data-game-touch-controls aria-label="Сенсорное управление">
+            <div class="tvg-movement-controls">
+              <button type="button" class="tvg-control-button" data-game-control="left" aria-label="Движение влево">←</button>
+              <button type="button" class="tvg-control-button" data-game-control="right" aria-label="Движение вправо">→</button>
+            </div>
+            <button type="button" class="tvg-control-button tvg-action-control" data-game-control="action" aria-label="Взаимодействовать" disabled>Действие</button>
+            <button type="button" class="tvg-control-button tvg-jump-control" data-game-control="jump" aria-label="Прыжок">Прыжок <span aria-hidden="true">↑</span></button>
+          </div>
+
+          <div class="tvg-game-bottomline">
+            <span data-game-status aria-live="polite" aria-atomic="true">Выбери персонажа и отправляйся в путешествие.</span>
+            <span class="tvg-save-status"><span aria-hidden="true">◈</span> Прогресс сохраняется автоматически</span>
+          </div>
+        </div>
+        <p class="tvg-after-note">Исследуй университетские локации, встречай новые события и открывай возможности, которыми наполнены студенческие годы.</p>
+      </div>
+    </section>
+
+    <section class="final-section" id="contacts">
+      <div class="ambient-field" aria-hidden="true">
+        <span class="ambient-spot ambient-spot-a"></span><span class="ambient-spot ambient-spot-b"></span>
+        <span class="ambient-spot ambient-spot-c"></span><span class="ambient-spot ambient-spot-d"></span>
+      </div>
+      <svg class="neon-trails final-trails" viewBox="0 0 1440 700" preserveAspectRatio="none" aria-hidden="true">
+        <defs><linearGradient id="finalTrailGradient" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#78dfff"/><stop offset=".65" stop-color="#4c8eff"/><stop offset="1" stop-color="#e10447"/></linearGradient></defs>
+        <path d="M-80 180 C100 80 165 260 305 210 S460 70 575 130" />
+        <path d="M920 100 C1040 35 1110 170 1220 105 S1380 30 1510 90" />
+        <path d="M-70 580 C100 500 170 625 300 565 S465 465 575 535" />
+        <path d="M1000 620 C1120 535 1190 675 1300 600 S1400 505 1510 555" />
+      </svg>
+      <div class="final-glow" aria-hidden="true"></div>
+      <div class="section-shell final-shell">
+        <div class="final-main">
+          <div class="final-logo-wrap"><img class="final-logo" id="finalLogo" src="./assets/logo/tvsu-symbol.svg" width="84" height="112" alt="Графический знак ТвГУ"></div>
+          <div class="final-copy"><div class="section-kicker">Следующий шаг — за тобой</div><h2>Начни свой путь<br>в ТвГУ</h2><p>Выбираешь программу, готовишь документы или пока присматриваешься? Приёмная комиссия поможет разобраться с поступлением и ответит на вопросы.</p><a class="final-cta" href="https://priem.tversu.ru/pages/3713" target="_blank" rel="noopener">Перейти к поступлению <span aria-hidden="true">↗</span></a></div>
+        </div>
+        <div class="final-contacts">
+          <div><span class="contact-label">Приёмная комиссия</span><a href="tel:+74822321514" class="contact-value">+7 (4822) 32-15-14</a></div>
+          <div><span class="contact-label">Электронная почта</span><a href="mailto:priem@tversu.ru" class="contact-value">priem@tversu.ru</a></div>
+          <div><span class="contact-label">Адрес</span><span class="contact-value">170100, Тверь,<br>Студенческий переулок, 12</span></div>
+        </div>
+        <div class="final-bottom"><a href="#home" class="footer-brand"><img src="./assets/logo/tvsu-symbol.svg" width="22" height="29" alt=""><span>Тверской государственный университет</span></a><span>© ТвГУ · Презентационная страница</span><a href="https://tversu.ru/" target="_blank" rel="noopener">Официальный сайт ↗</a></div>
+      </div>
+    </section>
+  </main>
+</body>
+</html>

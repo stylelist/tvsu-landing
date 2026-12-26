@@ -1,0 +1,186 @@
+/* Student journey mini-game — isolated styles */
+.tvsu-game-section{position:relative;overflow:hidden;background:linear-gradient(180deg,#eef5ff 0%,#f6f9ff 100%);padding-top:112px;padding-bottom:112px}
+.tvsu-game-section::before,.tvsu-game-section::after{content:"";position:absolute;pointer-events:none;border-radius:50%;filter:blur(1px)}
+.tvsu-game-section::before{width:440px;height:440px;right:-170px;top:80px;background:radial-gradient(circle,rgba(97,169,255,.13),transparent 70%)}
+.tvsu-game-section::after{width:360px;height:360px;left:-180px;bottom:40px;background:radial-gradient(circle,rgba(225,4,71,.07),transparent 70%)}
+.tvsu-game-shell{position:relative;z-index:1}
+.tvg-heading{max-width:800px;margin:0 0 34px}
+.tvg-heading h2{margin:0;color:var(--navy);font-size:clamp(44px,5.6vw,72px);line-height:.98;letter-spacing:-.055em;font-weight:790}
+.tvg-heading h2 span{color:var(--blue)}
+.tvg-heading>p{max-width:620px;margin:21px 0 0;color:#6b7894;font-size:15px;line-height:1.75}
+.tvg-game-frame{position:relative;overflow:hidden;border:1px solid rgba(95,139,216,.2);border-radius:25px;background:#071a48;box-shadow:0 26px 70px rgba(13,40,103,.17),0 4px 14px rgba(13,40,103,.08)}
+.tvg-game-topbar{position:relative;display:grid;grid-template-columns:1fr auto;align-items:center;gap:8px 22px;padding:17px 22px 14px;background:linear-gradient(100deg,#081b4c,#102d70);color:#fff}
+.tvg-game-name{display:flex;align-items:center;gap:10px;font-size:12px;font-weight:800;letter-spacing:.035em}
+.tvg-live-dot{width:8px;height:8px;flex-shrink:0;border-radius:50%;background:#76e3ff;box-shadow:0 0 0 4px rgba(118,227,255,.12),0 0 14px rgba(118,227,255,.7)}
+.tvg-stage-meta{display:flex;align-items:center;gap:13px;min-width:0;color:rgba(222,239,255,.75);font-size:10px;font-weight:650;white-space:nowrap}
+.tvg-stage-meta [data-game-stage-label]{display:inline-block;max-width:clamp(130px,24vw,280px);overflow:hidden;text-overflow:ellipsis;vertical-align:bottom}
+.tvg-stage-count{color:#fff;font-variant-numeric:tabular-nums}
+.tvg-progress-track{grid-column:1/-1;height:4px;overflow:hidden;border-radius:99px;background:rgba(195,222,255,.16)}
+.tvg-progress-track>span{display:block;width:0;height:100%;border-radius:inherit;background:linear-gradient(90deg,#67d9ff,#9ce9ff);box-shadow:0 0 12px rgba(103,217,255,.55);transition:width .35s ease}
+.tvg-viewport{position:relative;height:clamp(390px,46vw,540px);overflow:hidden;background:#9bd5ed;isolation:isolate}
+.tvg-canvas{display:block;width:100%;height:100%;outline:none;image-rendering:pixelated;image-rendering:crisp-edges}
+.tvg-canvas:focus-visible{outline:3px solid #fff;outline-offset:-5px}
+.tvg-overlay{position:absolute;z-index:4;inset:0;display:flex;align-items:center;justify-content:center;padding:22px;overflow:auto;background:rgba(4,15,43,.26)}
+.tvg-overlay[hidden]{display:none}
+.tvg-start-card,.tvg-dialog-card,.tvg-finale-card{width:min(100%,560px);padding:27px 30px;border:1px solid rgba(175,217,255,.35);border-radius:21px;background:linear-gradient(145deg,rgba(12,35,86,.97),rgba(7,22,59,.97));box-shadow:0 22px 60px rgba(0,12,43,.36);color:#fff}
+.tvg-card-kicker{margin-bottom:8px;color:#8edfff;font-size:9px;font-weight:850;letter-spacing:.17em;text-transform:uppercase}
+.tvg-start-card h3,.tvg-dialog-card h3,.tvg-finale-card h3{margin:0;color:#fff;font-size:clamp(25px,3vw,34px);line-height:1.08;letter-spacing:-.035em;font-weight:790}
+.tvg-card-intro{max-width:460px;margin:12px 0 17px;color:rgba(223,237,255,.75);font-size:12px;line-height:1.65}
+.tvg-character-choices{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:0 0 17px}
+.tvg-character-choice{position:relative;display:flex;align-items:center;gap:12px;min-width:0;min-height:78px;padding:9px 13px;border:1px solid rgba(169,203,255,.22);border-radius:13px;background:rgba(255,255,255,.055);color:#fff;text-align:left;transition:border-color .18s ease,background .18s ease,transform .18s ease}
+.tvg-character-choice:hover{border-color:rgba(142,223,255,.65);transform:translateY(-1px)}
+.tvg-character-choice.is-selected{border-color:#84ddff;background:rgba(96,190,255,.16);box-shadow:inset 0 0 0 1px rgba(132,221,255,.13)}
+.tvg-character-choice canvas{width:40px;height:52px;flex:0 0 40px;image-rendering:pixelated}
+.tvg-character-choice>span:nth-of-type(1){display:flex;flex-direction:column;gap:3px;min-width:0}
+.tvg-character-choice strong{font-size:12px;font-weight:800}
+.tvg-character-choice small{color:rgba(215,232,255,.58);font-size:9px}
+.tvg-choice-check{position:absolute;top:8px;right:9px;width:17px;height:17px;display:grid;place-items:center;border-radius:50%;background:#7cddff;color:#092453;font-size:10px;font-weight:900;opacity:0;transform:scale(.7);transition:opacity .18s ease,transform .18s ease}
+.tvg-character-choice.is-selected .tvg-choice-check{opacity:1;transform:scale(1)}
+.tvg-start-actions{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.tvg-primary-button,.tvg-secondary-button{display:inline-flex;align-items:center;justify-content:center;gap:18px;min-height:43px;padding:11px 17px;border:1px solid transparent;border-radius:999px;font-size:11px;font-weight:850;transition:transform .18s ease,background .18s ease,border-color .18s ease,box-shadow .18s ease}
+.tvg-primary-button{background:#fff;color:#0b245c;box-shadow:0 5px 18px rgba(0,0,0,.13)}
+.tvg-primary-button:hover{transform:translateY(-2px);background:#dff5ff;box-shadow:0 8px 22px rgba(48,154,255,.2)}
+.tvg-primary-button span{font-size:16px;line-height:1}
+.tvg-secondary-button{border-color:rgba(180,215,255,.28);background:rgba(255,255,255,.06);color:#e5f4ff}
+.tvg-secondary-button:hover{background:rgba(255,255,255,.13);border-color:rgba(180,215,255,.55)}
+.tvg-controls-hint{display:grid;gap:6px;margin:15px 0 0;color:rgba(211,228,251,.72);font-size:10px;line-height:1.45}
+.tvg-control-line{display:grid;grid-template-columns:112px minmax(0,1fr);align-items:start;gap:8px}
+.tvg-control-line>strong{padding-top:2px;color:rgba(238,247,255,.94);font-weight:800}
+.tvg-control-groups{display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px;min-width:0}
+.tvg-control-group{display:inline-flex;align-items:center;gap:4px;white-space:nowrap}
+.tvg-control-group small{margin-left:2px;color:rgba(211,228,251,.58);font-size:9px}
+.tvg-controls-hint kbd{display:inline-grid;min-width:21px;height:20px;place-items:center;padding:0 5px;border:1px solid rgba(180,215,255,.26);border-radius:5px;background:rgba(255,255,255,.07);color:#f3f9ff;font:750 10px ui-monospace,monospace}
+
+.tvg-dialog-overlay{align-items:flex-end;justify-content:center;padding:0 18px 18px;background:linear-gradient(180deg,transparent 5%,rgba(4,14,39,.2) 32%,rgba(4,14,39,.66) 100%)}
+.tvg-dialog-card{width:min(100%,680px);padding:20px 24px 21px;border-radius:17px;background:linear-gradient(135deg,rgba(9,30,76,.97),rgba(8,22,58,.98));}
+.tvg-dialog-topline{display:flex;align-items:center;justify-content:space-between;margin-bottom:8px;color:#8edfff;font-size:9px;font-weight:850;letter-spacing:.13em;text-transform:uppercase}
+.tvg-dialog-mark{color:#f4c66b;font-size:17px}
+.tvg-dialog-card h3{font-size:clamp(22px,2.4vw,29px)}
+.tvg-dialog-card p,.tvg-finale-card p{max-width:600px;margin:10px 0 16px;color:rgba(230,240,255,.83);font-size:12px;line-height:1.68}
+.tvg-continue-button{min-width:145px}
+.tvg-finale-overlay{background:rgba(4,13,39,.62);backdrop-filter:blur(2px)}
+.tvg-finale-card{width:min(100%,570px);padding:27px 30px;text-align:center;border-color:rgba(255,222,155,.45);background:radial-gradient(circle at 50% 0%,rgba(68,115,197,.45),transparent 42%),linear-gradient(145deg,rgba(15,39,89,.98),rgba(7,20,54,.99))}
+.tvg-finale-medal{width:54px;height:54px;display:grid;place-items:center;margin:0 auto 13px;border:1px solid rgba(255,221,153,.65);border-radius:50%;background:rgba(255,206,117,.13);color:#ffdc95;font-size:26px;box-shadow:0 0 25px rgba(255,206,117,.18)}
+.tvg-finale-card .tvg-card-kicker{color:#ffdc95}
+.tvg-finale-card h3{font-size:clamp(28px,3vw,37px)}
+.tvg-finale-card p{margin:13px 0 19px;text-align:left}
+.tvg-action-hint{position:absolute;z-index:3;left:50%;bottom:18px;transform:translateX(-50%);padding:8px 12px;border:1px solid rgba(167,218,255,.46);border-radius:9px;background:rgba(7,25,66,.9);box-shadow:0 4px 15px rgba(0,0,0,.2);color:#fff;font-size:10px;font-weight:750;white-space:nowrap;pointer-events:none}
+.tvg-action-hint[hidden]{display:none}
+.tvg-context-toast{position:absolute;z-index:5;top:15px;left:50%;width:max-content;max-width:min(560px,calc(100% - 28px));transform:translateX(-50%);padding:9px 14px;border:1px solid rgba(167,218,255,.46);border-radius:9px;background:rgba(7,25,66,.92);box-shadow:0 4px 15px rgba(0,0,0,.2);color:#f3f9ff;font-size:10px;font-weight:750;line-height:1.5;text-align:center;pointer-events:none}
+.tvg-context-toast[hidden]{display:none}
+.tvg-action-hint kbd{display:inline-grid;place-items:center;min-width:20px;height:19px;margin:0 2px;padding:0 4px;border:1px solid rgba(255,255,255,.3);border-radius:4px;background:rgba(255,255,255,.12);font:800 10px ui-monospace,monospace}
+.tvg-touch-controls{display:none;align-items:center;justify-content:space-between;gap:10px;padding:12px 16px;background:#091e51;border-top:1px solid rgba(180,213,255,.12)}
+.tvg-movement-controls{display:flex;gap:8px}
+.tvg-control-button{display:inline-flex;align-items:center;justify-content:center;gap:7px;min-width:55px;min-height:54px;padding:10px 14px;border:1px solid rgba(159,205,255,.28);border-radius:13px;background:rgba(255,255,255,.09);color:#fff;font-size:20px;font-weight:800;box-shadow:inset 0 1px 0 rgba(255,255,255,.08);touch-action:none;user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent}
+.tvg-control-button:active,.tvg-control-button.is-pressed{transform:translateY(1px);background:rgba(99,197,255,.26);border-color:#83dfff}
+.tvg-control-button:disabled{opacity:.35}
+.tvg-action-control{min-width:85px;font-size:10px;letter-spacing:.02em}
+.tvg-jump-control{min-width:90px;background:linear-gradient(135deg,#d9f5ff,#9bdcff);border-color:#c1efff;color:#0a2458;font-size:11px}
+.tvg-jump-control span{font-size:17px}
+.tvg-game-bottomline{display:flex;align-items:center;justify-content:space-between;gap:18px;padding:12px 21px;background:#06163e;color:rgba(220,237,255,.66);font-size:9px;line-height:1.5}
+.tvg-save-status{display:flex;align-items:center;gap:6px;white-space:nowrap;color:rgba(151,213,255,.68)}
+.tvg-save-status span{color:#8edfff;font-size:12px}
+.tvg-after-note{max-width:760px;margin:18px 0 0;color:#7886a0;font-size:11px;line-height:1.7}
+.tvg-game-frame button:focus-visible{outline:3px solid #8ee4ff;outline-offset:3px}
+@media (pointer:coarse),(max-width:760px){
+  .tvg-game-frame.is-playing .tvg-touch-controls{display:flex}
+}
+@media (max-width:720px){
+  .tvsu-game-section{padding:80px 0}
+  .tvg-heading{margin-bottom:25px}
+  .tvg-heading h2{font-size:clamp(40px,10.5vw,58px)}
+  .tvg-heading>p{margin-top:15px;font-size:12px;line-height:1.65}
+  .tvg-game-frame{border-radius:18px}
+  .tvg-game-topbar{padding:14px 14px 12px;gap:7px 12px}
+  .tvg-game-name{font-size:9px;white-space:nowrap}
+  .tvg-stage-meta{gap:6px;font-size:8px}
+  .tvg-stage-meta [data-game-stage-label]{max-width:clamp(88px,24vw,170px)}
+  .tvg-viewport{height:clamp(340px,92vw,430px)}
+  .tvg-overlay{padding:12px}
+  .tvg-start-card{padding:19px 17px;border-radius:16px}
+  .tvg-start-card h3{font-size:25px}
+  .tvg-card-intro{margin:9px 0 12px;font-size:10px;line-height:1.55}
+  .tvg-character-choices{gap:7px;margin-bottom:12px}
+  .tvg-character-choice{min-height:68px;gap:7px;padding:7px 8px}
+  .tvg-character-choice canvas{width:32px;height:46px;flex-basis:32px}
+  .tvg-character-choice strong{font-size:10px}
+  .tvg-character-choice small{font-size:8px}
+  .tvg-choice-check{top:5px;right:5px;width:15px;height:15px;font-size:8px}
+  .tvg-primary-button,.tvg-secondary-button{min-height:40px;padding:10px 13px;font-size:10px}
+  .tvg-start-actions{gap:7px}
+  .tvg-controls-hint{gap:5px;margin-top:10px;font-size:9px}
+  .tvg-control-line{grid-template-columns:94px minmax(0,1fr);gap:5px}
+  .tvg-control-groups{gap:5px 8px}
+  .tvg-control-group small{font-size:8px}
+  .tvg-dialog-overlay{padding:0 10px 10px}
+  .tvg-dialog-card{padding:15px 16px 16px;border-radius:14px}
+  .tvg-dialog-card h3{font-size:21px}
+  .tvg-dialog-card p{margin:8px 0 12px;font-size:10px;line-height:1.58}
+  .tvg-continue-button{min-height:38px}
+  .tvg-finale-card{padding:19px 17px}
+  .tvg-finale-medal{width:42px;height:42px;margin-bottom:9px;font-size:20px}
+  .tvg-finale-card h3{font-size:26px}
+  .tvg-finale-card p{font-size:10px;line-height:1.58}
+  .tvg-action-hint{bottom:9px;font-size:9px}
+  .tvg-touch-controls{gap:7px;padding:9px 10px}
+  .tvg-movement-controls{gap:6px}
+  .tvg-control-button{min-width:47px;min-height:49px;padding:8px 10px;border-radius:11px}
+  .tvg-action-control{min-width:68px;font-size:9px}
+  .tvg-jump-control{min-width:76px;font-size:10px}
+  .tvg-game-bottomline{align-items:flex-start;flex-direction:column;gap:4px;padding:10px 13px;font-size:8px}
+  .tvg-save-status{font-size:8px}
+  .tvg-after-note{font-size:10px}
+}
+@media (max-width:380px){
+  .tvg-start-card{padding:16px 13px}
+  .tvg-control-line{grid-template-columns:1fr;gap:3px}
+  .tvg-control-groups{padding-left:0;gap:5px 9px}
+  .tvg-context-toast{top:9px;padding:8px 10px;font-size:10px}
+  .tvg-character-choice{gap:4px;padding:6px}
+  .tvg-character-choice canvas{width:27px;flex-basis:27px}
+  .tvg-secondary-button{gap:7px}
+  .tvg-control-button{min-width:42px;padding:8px}
+  .tvg-action-control{min-width:60px}
+  .tvg-jump-control{min-width:68px}
+}
+@media (prefers-reduced-motion:reduce){
+  .tvg-game-frame *, .tvg-game-frame *::before,.tvg-game-frame *::after{scroll-behavior:auto;transition-duration:.01ms!important}
+}
+
+/* Interactive mechanism dialogs and puzzle controls */
+.tvg-mechanic-card{width:min(100%,520px);padding:24px 26px;border:1px solid rgba(175,217,255,.38);border-radius:18px;background:linear-gradient(145deg,rgba(12,35,86,.985),rgba(7,22,59,.99));box-shadow:0 22px 60px rgba(0,12,43,.4);color:#fff}
+.tvg-mechanic-card h3{margin:0;color:#fff;font-size:clamp(22px,2.7vw,30px);line-height:1.12;letter-spacing:-.025em}
+.tvg-close-button{display:grid;flex:0 0 36px;width:36px;height:36px;place-items:center;padding:0;border:1px solid rgba(180,215,255,.32);border-radius:50%;background:rgba(255,255,255,.08);color:#f2f8ff;line-height:0;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent;transition:background-color .16s ease,border-color .16s ease,color .16s ease,box-shadow .16s ease}
+.tvg-close-button svg{display:block;width:15px;height:15px;overflow:visible}
+.tvg-close-button svg path{fill:none;stroke:currentColor;stroke-width:2.35;stroke-linecap:round;stroke-linejoin:round}
+.tvg-close-button:hover{transform:none;border-color:#9ee5ff;background:rgba(107,199,255,.18);color:#fff;box-shadow:0 0 0 3px rgba(110,207,255,.09)}
+.tvg-close-button:active{transform:none;background:rgba(107,199,255,.25);border-color:#b7edff;box-shadow:inset 0 1px 3px rgba(0,0,0,.14)}
+.tvg-close-button:focus-visible{outline:3px solid #8ee4ff;outline-offset:3px}
+.tvg-mechanic-card>p{margin:10px 0 15px;color:rgba(230,240,255,.83);font-size:12px;line-height:1.6}
+.tvg-color-sequence,.tvg-puzzle-cells{display:flex;justify-content:center;gap:12px;margin:12px 0}
+.tvg-color-swatch,.tvg-puzzle-cells button{width:58px;height:48px;border:2px solid rgba(255,255,255,.4);border-radius:9px;box-shadow:inset 0 2px 0 rgba(255,255,255,.2),0 5px 13px rgba(0,0,0,.2)}
+.tvg-color-swatch.is-red,.tvg-puzzle-cells button.is-red{background:#e34f61}
+.tvg-color-swatch.is-blue,.tvg-puzzle-cells button.is-blue{background:#438ee5}
+.tvg-color-swatch.is-yellow,.tvg-puzzle-cells button.is-yellow{background:#f3c64f}
+.tvg-puzzle-cells button{display:grid;place-items:center;color:#fff;font:900 20px ui-monospace,monospace;text-shadow:0 1px 3px rgba(0,0,0,.45);touch-action:manipulation}
+.tvg-puzzle-cells button.is-correct{border-color:#b5f2d2;box-shadow:inset 0 0 0 2px rgba(218,255,235,.16),0 0 0 2px rgba(115,226,171,.13),0 5px 13px rgba(0,0,0,.2)}
+.tvg-puzzle-cells button:not(.is-red):not(.is-blue):not(.is-yellow){background:rgba(255,255,255,.12);border-style:dashed}
+.tvg-mechanic-feedback{min-height:20px;margin:8px 0 13px!important;color:#9be2ff!important;font-size:11px!important}
+.tvg-mechanic-actions{display:flex;justify-content:flex-end;gap:9px;flex-wrap:wrap}
+.tvg-year-label{display:block;margin:10px 0 6px;color:#d9ecff;font-size:11px;font-weight:800}
+.tvg-year-input{display:block;width:100%;min-height:48px;padding:10px 13px;border:1px solid rgba(164,210,255,.45);border-radius:10px;background:rgba(255,255,255,.1);color:#fff;font:800 19px ui-monospace,monospace;letter-spacing:.08em}
+.tvg-year-input::placeholder{color:rgba(220,237,255,.43);font-size:13px;font-weight:500;letter-spacing:0}
+.tvg-year-input:focus-visible{outline:3px solid #8ee4ff;outline-offset:2px}
+.tvg-hint-button{margin-top:9px;padding:7px 0;border:0;background:none;color:#91dcff;font-size:11px;font-weight:800;text-decoration:underline;text-underline-offset:3px}
+.tvg-year-hint{padding:10px 12px;border-left:3px solid #80dfff;border-radius:4px;background:rgba(108,192,242,.12);font-size:10px!important}
+.tvg-game-frame [data-puzzle-cell]:focus-visible,.tvg-game-frame [data-game-year-hint-button]:focus-visible,.tvg-game-frame [data-game-year-submit]:focus-visible,.tvg-game-frame [data-puzzle-check]:focus-visible,.tvg-game-frame [data-puzzle-reset]:focus-visible{outline:3px solid #8ee4ff;outline-offset:3px}
+@media (max-width:720px){
+ .tvg-mechanic-card{padding:18px 16px;border-radius:15px}
+ .tvg-close-button{flex-basis:36px;width:36px;height:36px}
+ .tvg-mechanic-card h3{font-size:22px}
+ .tvg-mechanic-card>p{font-size:10px;line-height:1.55}
+ .tvg-color-swatch,.tvg-puzzle-cells button{width:52px;height:45px}
+ .tvg-year-input{min-height:46px;font-size:18px}
+ .tvg-mechanic-feedback{font-size:10px!important}
+ .tvg-action-hint{max-width:calc(100% - 24px);white-space:normal;text-align:center}
+}
