@@ -184,3 +184,43 @@
  .tvg-mechanic-feedback{font-size:10px!important}
  .tvg-action-hint{max-width:calc(100% - 24px);white-space:normal;text-align:center}
 }
+
+/* On compact phones, keep the full character-selection title reachable. */
+@media (max-width:720px){
+  .tvg-start-overlay{
+    align-items:flex-start;
+    justify-content:center;
+    overflow-x:hidden;
+    overflow-y:auto;
+    overscroll-behavior:contain;
+    -webkit-overflow-scrolling:touch;
+    padding:8px 10px;
+  }
+  .tvg-start-card{flex:0 0 auto;margin-block:auto}
+}
+@media (max-width:720px) and (max-height:700px){
+  .tvg-start-overlay{padding:7px 9px}
+  .tvg-start-card{padding:12px 12px;border-radius:14px}
+  .tvg-card-kicker{margin-bottom:4px;font-size:8px;letter-spacing:.11em}
+  .tvg-start-card h3{font-size:clamp(20px,5.2vw,23px)}
+  .tvg-card-intro{margin:6px 0 8px;font-size:9px;line-height:1.42}
+  .tvg-character-choices{gap:6px;margin-bottom:8px}
+  .tvg-character-choice{min-height:56px;padding:5px 7px}
+  .tvg-character-choice canvas{width:28px;height:40px;flex-basis:28px}
+  .tvg-start-actions{gap:6px}
+  .tvg-primary-button,.tvg-secondary-button{min-height:36px;padding:8px 12px}
+  .tvg-controls-hint{gap:3px;margin-top:7px;font-size:8px}
+  .tvg-control-line{grid-template-columns:88px minmax(0,1fr);gap:4px}
+  .tvg-control-groups{gap:3px 7px}
+  .tvg-control-group small{font-size:7px}
+}
+
+/* Keep the student-life cards and the game visually connected. */
+@media (min-width:721px){
+  .life-section{padding-bottom:52px}
+  .tvsu-game-section{padding-top:54px}
+}
+@media (max-width:720px){
+  .life-section{padding-bottom:36px}
+  .tvsu-game-section{padding-top:38px}
+}

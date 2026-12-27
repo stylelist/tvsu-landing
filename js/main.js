@@ -49,6 +49,42 @@
   }
 
 
+  function initMobileHeroContentSpacing(){
+    const stage=$('.hero-stage'),content=$('.hero-content'),header=$('.site-header'),ribbons=$('.hero-ribbons');
+    if(!stage||!content||!header||!ribbons) return;
+
+    let frame=0;
+    const media=window.matchMedia('(max-width:720px)');
+    const update=()=>{
+      if(frame) cancelAnimationFrame(frame);
+      frame=requestAnimationFrame(()=>{
+        frame=0;
+        if(!media.matches){
+          content.style.removeProperty('--hero-content-top');
+          content.style.removeProperty('--hero-content-bottom');
+          return;
+        }
+        const stageRect=stage.getBoundingClientRect();
+        const headerRect=header.getBoundingClientRect();
+        const ribbonsRect=ribbons.getBoundingClientRect();
+        const gap=Math.max(14,Math.min(22,window.innerWidth*.045));
+        const top=Math.max(0,headerRect.bottom-stageRect.top+gap);
+        const bottom=Math.max(0,stageRect.bottom-ribbonsRect.top+gap);
+        content.style.setProperty('--hero-content-top',`${top}px`);
+        content.style.setProperty('--hero-content-bottom',`${bottom}px`);
+      });
+    };
+
+    const observer=typeof ResizeObserver==='function'?new ResizeObserver(update):null;
+    if(observer){observer.observe(stage);observer.observe(header);observer.observe(ribbons);}
+    window.addEventListener('resize',update,{passive:true});
+    window.addEventListener('orientationchange',update,{passive:true});
+    if(window.visualViewport) window.visualViewport.addEventListener('resize',update,{passive:true});
+    if(media.addEventListener) media.addEventListener('change',update);
+    else if(media.addListener) media.addListener(update);
+    update();
+  }
+
   function initNavigation(){
     const header=$('#siteHeader'),toggle=$('#menuToggle'),nav=$('#mainNav');
     if(!header||!toggle||!nav) return;
@@ -66,8 +102,8 @@
       if(headerTick) return;
       headerTick=true;requestAnimationFrame(()=>{header.classList.toggle('is-scrolled',window.scrollY>16);headerTick=false});
     },{passive:true});
-    const sections=$$('main section[id]');
     const links=$$('.nav-link');
+    const sections=$$('main section[id]').filter(section=>links.some(link=>link.getAttribute('href')===`#${section.id}`));
     if('IntersectionObserver' in window){
       const observer=new IntersectionObserver(entries=>{
         entries.forEach(entry=>{
@@ -127,6 +163,7 @@
 
   document.addEventListener('DOMContentLoaded',()=>{
     if(data){buildTicker('facultyTicker',data.faculties);buildTicker('programTicker',data.tickerPrograms)}
+    initMobileHeroContentSpacing();
     initPhrases();initNavigation();initOpportunityCycle();initDirections();initFinalReveal();
   });
 })();

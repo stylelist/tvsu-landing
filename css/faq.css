@@ -1,0 +1,158 @@
+/* FAQ uses the same light surfaces, typography and blue accents as the
+   existing information sections. The accordion behaviour remains in faq.js. */
+.faq-section{
+  position:relative;
+  background:#eaf2ff;
+  color:var(--ink);
+  padding-top:108px;
+  padding-bottom:108px;
+}
+.faq-heading{
+  display:flex;
+  align-items:flex-end;
+  justify-content:space-between;
+  gap:24px;
+  margin:0 0 36px;
+}
+.faq-heading h2{
+  margin:0;
+  color:var(--navy);
+  font-size:clamp(42px,5.5vw,72px);
+  line-height:.99;
+  letter-spacing:-.055em;
+  font-weight:780;
+}
+.faq-list{
+  overflow:hidden;
+  padding:0;
+  border-top:1px solid var(--line);
+  border-bottom:1px solid var(--line);
+  border-radius:0;
+  background:transparent;
+  box-shadow:none;
+  color:var(--ink);
+}
+.faq-item{border-bottom:1px solid var(--line)}
+.faq-item:last-child{border-bottom:0}
+.faq-question-heading{margin:0}
+.faq-question{
+  display:flex;
+  width:100%;
+  min-height:72px;
+  align-items:center;
+  justify-content:space-between;
+  gap:20px;
+  padding:15px 4px;
+  border:0;
+  background:transparent;
+  color:var(--navy);
+  font-size:clamp(14px,1.35vw,17px);
+  font-weight:750;
+  line-height:1.4;
+  text-align:left;
+  cursor:pointer;
+}
+.faq-question>span:first-child{min-width:0}
+.faq-toggle-icon{
+  position:relative;
+  display:grid;
+  flex:0 0 36px;
+  width:36px;
+  height:36px;
+  place-items:center;
+  border:1px solid rgba(42,61,173,.25);
+  border-radius:50%;
+  background:#fff;
+  color:var(--blue);
+  transition:background-color .2s ease,border-color .2s ease,color .2s ease;
+}
+.faq-toggle-icon::before,
+.faq-toggle-icon::after{
+  content:"";
+  position:absolute;
+  width:12px;
+  height:1.7px;
+  border-radius:2px;
+  background:currentColor;
+  transition:transform .2s ease;
+}
+.faq-toggle-icon::after{transform:rotate(90deg)}
+.faq-item.is-open .faq-toggle-icon{
+  background:var(--navy);
+  border-color:var(--navy);
+  color:#fff;
+}
+.faq-item.is-open .faq-toggle-icon::after{transform:rotate(0)}
+.faq-question:hover .faq-toggle-icon{
+  background:#eaf4ff;
+  border-color:rgba(42,61,173,.5);
+}
+.faq-item.is-open .faq-question:hover .faq-toggle-icon{
+  background:var(--blue);
+  border-color:var(--blue);
+}
+.faq-question:focus-visible{outline:2px solid var(--blue-bright);outline-offset:3px;border-radius:8px}
+/*
+ * Modern browsers interpolate height: 0 -> auto natively. This avoids JS
+ * layout measurements, per-frame style writes and grid-track relayouts.
+ * The grid-track implementation remains as a CSS-only fallback for engines
+ * that do not yet support interpolate-size.
+ */
+.faq-answer{
+  display:grid;
+  grid-template-rows:0fr;
+  overflow:hidden;
+  opacity:0;
+  transition:grid-template-rows .36s cubic-bezier(.2,.7,.25,1),opacity .2s ease;
+}
+.faq-item.is-open .faq-answer{
+  grid-template-rows:1fr;
+  opacity:1;
+}
+.faq-answer-inner{
+  min-height:0;
+  overflow:hidden;
+}
+@supports (interpolate-size: allow-keywords){
+  .faq-section{interpolate-size:allow-keywords}
+  .faq-answer{
+    display:block;
+    height:0;
+    transition:height .36s cubic-bezier(.2,.7,.25,1),opacity .2s ease;
+  }
+  .faq-item.is-open .faq-answer{height:auto}
+  .faq-answer-inner{min-height:initial}
+}
+.faq-answer p{
+  box-sizing:border-box;
+  max-width:930px;
+  margin:0;
+  padding:0 70px 20px 4px;
+  color:#61708f;
+  font-size:13px;
+  line-height:1.75;
+}
+.faq-answer a{
+  color:var(--blue);
+  font-weight:750;
+  text-decoration:underline;
+  text-decoration-color:rgba(42,61,173,.3);
+  text-underline-offset:3px;
+}
+.faq-answer a:hover{color:var(--red);text-decoration-color:currentColor}
+@media (max-width:720px){
+  .faq-section{padding-top:76px;padding-bottom:76px}
+  .faq-heading{margin-bottom:25px}
+  .faq-heading h2{font-size:clamp(38px,9vw,54px)}
+  .faq-question{min-height:64px;padding:13px 2px;font-size:14px;gap:12px}
+  .faq-toggle-icon{flex-basis:33px;width:33px;height:33px}
+  .faq-answer p{padding:0 42px 16px 4px;font-size:12px;line-height:1.7}
+}
+@media (max-width:380px){
+  .faq-question{font-size:13px}
+  .faq-toggle-icon{flex-basis:31px;width:31px;height:31px}
+  .faq-answer p{padding:0 8px 16px 4px;font-size:11px}
+}
+@media (prefers-reduced-motion:reduce){
+  .faq-toggle-icon,.faq-toggle-icon::before,.faq-toggle-icon::after,.faq-answer{transition-duration:.01ms!important}
+}

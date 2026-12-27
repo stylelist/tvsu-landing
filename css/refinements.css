@@ -427,7 +427,7 @@
 @media (min-width:721px) and (max-height:560px){
   .phrase-window{height:180px;min-height:180px}
   .hero-subcopy{display:none}
-  .hero-link span{width:27px;height:27px}
+  .hero-link>span{width:27px;height:27px;flex-basis:27px}
 }
 @media (max-width:720px) and (max-height:760px){
   .hero-stage{padding-top:calc(var(--header-h) + 14px);padding-bottom:118px}
@@ -678,4 +678,120 @@
 /* Preserve the hero background's original top-of-page opacity without scroll-driven fading. */
 @media (prefers-reduced-motion:no-preference){
   .hero-grid,.hero-orbit,.ambient-field,.neon-trails{opacity:.9}
+}
+
+/* Center the mobile hero content in the usable area between the fixed header
+   and the animated programme ribbons. Desktop composition is unchanged. */
+@media (max-width:720px){
+  .hero-stage{padding-top:calc(max(var(--header-h),68px) + 22px)}
+  .hero-content{
+    height:100%;
+    min-height:0;
+    align-self:stretch;
+    justify-content:center;
+    padding-bottom:0;
+  }
+  .hero-brand-zone{margin-top:0}
+}
+@media (max-width:720px) and (max-height:760px){
+  .hero-stage{padding-top:calc(max(var(--header-h),68px) + 22px)}
+}
+
+/* Gallery photos accept horizontal drag/swipe while retaining vertical page scroll. */
+.gallery-image-wrap{touch-action:pan-y;user-select:none;-webkit-user-select:none;-webkit-user-drag:none;cursor:grab}
+.gallery-image-wrap.is-dragging{cursor:grabbing}
+.gallery-image-wrap img{pointer-events:none}
+@media (pointer:coarse){.gallery-image-wrap{cursor:default}}
+
+/* Directional image-track animation used by every photo gallery. */
+.gallery-image-wrap{touch-action:pan-y;user-select:none;-webkit-user-select:none;-webkit-user-drag:none;cursor:grab}
+.gallery-image-wrap.is-dragging{cursor:grabbing}
+.gallery-track{
+  position:absolute;
+  inset:0 auto 0 0;
+  display:flex;
+  width:200%;
+  height:100%;
+  transform:translate3d(0,0,0);
+  transition:none;
+  will-change:transform;
+  pointer-events:none;
+  z-index:0;
+}
+.gallery-track.is-animating{will-change:transform}
+.gallery-slide{position:relative;flex:0 0 50%;width:50%;height:100%;min-width:0;overflow:hidden}
+.gallery-slide .gallery-image{position:absolute;inset:0;display:block;width:100%;height:100%;object-fit:cover;pointer-events:none}
+.gallery-image-wrap>.gallery-overlay{z-index:2;pointer-events:none}
+.gallery-image-wrap img{pointer-events:none;-webkit-user-drag:none}
+@media (pointer:coarse){.gallery-image-wrap{cursor:default}}
+@media (prefers-reduced-motion:reduce){.gallery-track{transition-duration:.01ms!important}}
+
+/* The extra header link fits the desktop nav before the mobile-menu breakpoint. */
+@media (min-width:981px) and (max-width:1120px){
+  .main-nav{gap:10px}
+  .nav-link{font-size:10px;letter-spacing:0}
+  .header-brand{gap:8px;font-size:15px}
+  .header-brand img{width:22px;height:31px}
+}
+
+
+/* Restore the soft hover/focus response of the numbered pagination controls. */
+.gallery-controls .gallery-page{
+  transition:background-color .22s ease,border-color .22s ease,color .22s ease,
+    box-shadow .22s ease,transform .22s cubic-bezier(.2,.7,.25,1);
+}
+.gallery-controls .gallery-page:hover:not(:disabled){
+  border-color:rgba(201,231,255,.52);
+  background:rgba(255,255,255,.18);
+  color:#fff;
+  box-shadow:0 4px 13px rgba(0,8,35,.18),inset 0 1px 0 rgba(255,255,255,.13);
+  transform:translateY(-1px);
+}
+.gallery-controls .gallery-page.is-active{
+  transition:background-color .22s ease,border-color .22s ease,color .22s ease,box-shadow .22s ease;
+}
+.gallery-controls .gallery-page:active:not(:disabled){transform:translateY(0)}
+@media (prefers-reduced-motion:reduce){.gallery-controls .gallery-page{transition:none!important}}
+
+
+/* Smooth visual feedback for gallery arrow enabled/disabled states. */
+.gallery-controls .gallery-prev,
+.gallery-controls .gallery-next{
+  transition:opacity .24s ease,background .2s ease,border-color .2s ease,color .2s ease,
+    transform .2s ease,box-shadow .2s ease;
+}
+.gallery-controls .gallery-prev:disabled,
+.gallery-controls .gallery-next:disabled,
+.gallery-controls .gallery-prev.is-edge-disabled,
+.gallery-controls .gallery-next.is-edge-disabled{
+  opacity:.34;
+  cursor:not-allowed;
+  box-shadow:none;
+}
+.gallery-controls .gallery-prev:disabled:hover,
+.gallery-controls .gallery-next:disabled:hover{
+  background:rgba(255,255,255,.08);
+  border-color:rgba(218,235,255,.24);
+  color:#f5f9ff;
+  transform:none;
+}
+
+/* On phones, centre the hero-content outer box between the measured header
+   bottom and ribbon top. Its internal flex alignment and element sizing stay unchanged. */
+@media (max-width:720px){
+  .hero-content{
+    position:absolute;
+    top:var(--hero-content-top,calc(var(--header-h) + 22px));
+    bottom:var(--hero-content-bottom,142px);
+    left:20px;
+    right:20px;
+    width:auto;
+    height:auto;
+    min-height:0;
+    margin:0;
+    padding:0;
+  }
+}
+@media (max-width:420px){
+  .hero-content{left:16px;right:16px}
 }

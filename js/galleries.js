@@ -1,5 +1,6 @@
 (function(){
   'use strict';
+
   const galleryData = {
     buildings: [
       {src:'./assets/images/buildings/building-01-main.webp', alt:'Учебный корпус ТвГУ, фасад исторического здания'},
@@ -21,24 +22,113 @@
       {src:'./assets/images/student-life/event-02-student-lounge.webp', alt:'Встреча в пространстве «Гостиная ТвГУ»'},
       {src:'./assets/images/student-life/event-03-performance.webp', alt:'Студенческое сценическое выступление'},
       {src:'./assets/images/student-life/event-04-together-concert.webp', alt:'Концертная программа «Вместе» в ТвГУ'},
-      {src:'./assets/images/student-life/event-05-stage.webp', alt:'Выступление участников творческого мероприятия'},
+      {src:'./assets/images/student-life/event-05-stage.webp', alt:'Выступление участников творческого мероприятия'}
     ]
   };
 
   function initGallery(root, key, items){
     const image = root.querySelector('.gallery-image');
+    const imageWrap = root.querySelector('.gallery-image-wrap');
     const counter = root.querySelector('.gallery-counter');
     const pagesWrap = root.querySelector('.gallery-pages');
     const prev = root.querySelector('.gallery-prev');
     const next = root.querySelector('.gallery-next');
-    if(!image || !counter || !pagesWrap || !prev || !next || !items.length) return;
+    if(!image || !imageWrap || !counter || !pagesWrap || !prev || !next || !items.length) return;
 
     let index = 0;
-    let pointerStart = null;
-    let loadToken = 0;
+    let pointerGesture = null;
+    let preview = null;
+    let activeTransition = null;
+    let queuedTarget = null;
+    let pendingTarget = null;
+    let requestToken = 0;
+    let wheelDistance = 0;
+    let wheelTimer = 0;
+    const imageCache = new Map();
+    const pageButtons = new Map();
+    let pageLayoutKey = '';
+    const transitionDuration = window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 1 : 360;
+
+    image.draggable = false;
+    image.addEventListener('dragstart', event => event.preventDefault());
     root.tabIndex = 0;
     root.setAttribute('role','group');
     root.setAttribute('aria-label',`Фотогалерея: ${items.length} изображений`);
+
+    const track = document.createElement('div');
+    track.className = 'gallery-track';
+    const currentSlide = document.createElement('div');
+    currentSlide.className = 'gallery-slide';
+    imageWrap.insertBefore(track, image);
+    track.appendChild(currentSlide);
+    currentSlide.appendChild(image);
+    let activeSlide = currentSlide;
+
+    function waitForDecodedImage(img){
+      return new Promise((resolve,reject)=>{
+        let settled=false;
+        let decoding=false;
+        const finish=(ok,value)=>{
+          if(settled) return;
+          settled=true;
+          img.removeEventListener('load',onLoad);
+          img.removeEventListener('error',onError);
+          if(ok) resolve(value); else reject(value);
+        };
+        const decodeIfReady=()=>{
+          if(settled || decoding || !img.complete) return;
+          if(!img.naturalWidth){finish(false,new Error('Не удалось загрузить фотографию'));return;}
+          decoding=true;
+          const decoded=typeof img.decode==='function' ? img.decode() : Promise.resolve();
+          Promise.resolve(decoded).then(()=>finish(true,img),()=>{
+            // Some browsers reject decode() for an already decoded cached image.
+            if(img.complete && img.naturalWidth>0) finish(true,img);
+            else finish(false,new Error('Не удалось подготовить фотографию'));
+          });
+        };
+        const onLoad=()=>decodeIfReady();
+        const onError=()=>finish(false,new Error('Ошибка загрузки фотографии'));
+        img.addEventListener('load',onLoad);
+        img.addEventListener('error',onError);
+        if(img.complete) queueMicrotask(decodeIfReady);
+      });
+    }
+
+    function imageEntry(position){
+      if(position<0 || position>=items.length) return null;
+      if(imageCache.has(position)) return imageCache.get(position);
+      const img=new Image();
+      img.decoding='async';
+      img.loading='eager';
+      img.alt=items[position].alt;
+      img.draggable=false;
+      img.className='gallery-image';
+      img.addEventListener('dragstart',event=>event.preventDefault());
+      const entry={image:img,promise:null};
+      imageCache.set(position,entry);
+      img.src=items[position].src;
+      entry.promise=waitForDecodedImage(img);
+      return entry;
+    }
+
+    function ensureImage(position){
+      const entry=imageEntry(position);
+      return entry ? entry.promise : Promise.reject(new Error('Фотография вне диапазона'));
+    }
+
+    // Only the active photo and its immediate neighbours are kept warm.
+    // This avoids eager-loading every gallery image on the first page visit.
+    function preloadNeighbors(){
+      if(index>0) ensureImage(index-1).catch(()=>{});
+      if(index+1<items.length) ensureImage(index+1).catch(()=>{});
+      for(const [position,entry] of imageCache){
+        if(Math.abs(position-index)>1 && entry.image.parentNode!==track) imageCache.delete(position);
+      }
+    }
+
+    const initialImagePromise=waitForDecodedImage(image);
+    initialImagePromise.catch(()=>{});
+    imageCache.set(0,{image,promise:initialImagePromise});
 
     function getVisiblePages(current,total){
       if(total<=7) return Array.from({length:total},(_,page)=>page);
@@ -52,64 +142,251 @@
     }
 
     function renderPagination(){
-      pagesWrap.replaceChildren();
-      getVisiblePages(index,items.length).forEach(page=>{
-        if(page===null){
-          const ellipsis=document.createElement('span');
-          ellipsis.className='gallery-ellipsis';
-          ellipsis.setAttribute('aria-hidden','true');
-          ellipsis.textContent='…';
-          pagesWrap.appendChild(ellipsis);
-          return;
-        }
-        const button=document.createElement('button');
-        button.type='button';
-        button.className='gallery-page'+(page===index?' is-active':'');
-        button.textContent=String(page+1);
-        button.setAttribute('aria-label',`Открыть фотографию ${page+1} из ${items.length}`);
-        if(page===index) button.setAttribute('aria-current','page');
-        button.addEventListener('click',()=>show(page));
-        pagesWrap.appendChild(button);
+      const visible=getVisiblePages(index,items.length);
+      const layoutKey=visible.map(page=>page===null?'ellipsis':page).join('|');
+      // Keep page button nodes stable where possible so active/hover transitions
+      // animate between states instead of flashing newly-created elements.
+      if(layoutKey!==pageLayoutKey){
+        pagesWrap.replaceChildren();
+        pageButtons.clear();
+        visible.forEach(page=>{
+          if(page===null){
+            const ellipsis=document.createElement('span');
+            ellipsis.className='gallery-ellipsis';
+            ellipsis.setAttribute('aria-hidden','true');
+            ellipsis.textContent='…';
+            pagesWrap.appendChild(ellipsis);
+            return;
+          }
+          const button=document.createElement('button');
+          button.type='button';
+          button.className='gallery-page';
+          button.textContent=String(page+1);
+          button.setAttribute('aria-label',`Открыть фотографию ${page+1} из ${items.length}`);
+          button.addEventListener('click',()=>show(page));
+          pageButtons.set(page,button);
+          pagesWrap.appendChild(button);
+        });
+        pageLayoutKey=layoutKey;
+      }
+      pageButtons.forEach((button,page)=>{
+        const active=page===index;
+        button.classList.toggle('is-active',active);
+        if(active) button.setAttribute('aria-current','page');
+        else button.removeAttribute('aria-current');
       });
-      prev.disabled=index===0;
-      next.disabled=index===items.length-1;
+      const atStart=index===0;
+      const atEnd=index===items.length-1;
+      prev.disabled=atStart;
+      next.disabled=atEnd;
+      prev.classList.toggle('is-edge-disabled',atStart);
+      next.classList.toggle('is-edge-disabled',atEnd);
+      prev.setAttribute('aria-disabled',String(atStart));
+      next.setAttribute('aria-disabled',String(atEnd));
       counter.textContent=`${index+1} / ${items.length}`;
+    }
+
+    function resetTrack(){
+      track.classList.remove('is-animating');
+      track.style.transition='none';
+      track.style.transform='translate3d(0,0,0)';
+      track.replaceChildren(activeSlide);
+      preview=null;
+    }
+
+    function preparePreview(target){
+      if(target<0 || target>=items.length) return null;
+      const direction=target>index?1:-1;
+      const entry=imageCache.get(target);
+      if(!entry || !entry.image.complete || !entry.image.naturalWidth) return null;
+      const incoming=document.createElement('div');
+      incoming.className='gallery-slide';
+      incoming.appendChild(entry.image);
+      const width=imageWrap.clientWidth || 1;
+      const base=direction>0?0:-width;
+      track.classList.remove('is-animating');
+      track.style.transition='none';
+      if(direction>0) track.replaceChildren(activeSlide,incoming);
+      else track.replaceChildren(incoming,activeSlide);
+      track.style.transform=`translate3d(${base}px,0,0)`;
+      void track.offsetWidth;
+      preview={target,direction,incoming,width,base,currentOffset:base};
+      return preview;
+    }
+
+    function finishTransition(state,commit){
+      if(!activeTransition || activeTransition!==state) return;
+      if(state.timer) window.clearTimeout(state.timer);
+      track.removeEventListener('transitionend',state.onEnd);
+      if(commit){
+        index=state.target;
+        activeSlide=state.incoming;
+      }
+      activeTransition=null;
+      track.classList.remove('is-animating');
+      track.style.transition='none';
+      track.style.transform='translate3d(0,0,0)';
+      track.replaceChildren(activeSlide);
+      preview=null;
+      renderPagination();
+      if(commit) preloadNeighbors();
+
+      const queued=queuedTarget;
+      queuedTarget=null;
+      if(queued!==null && queued!==index) show(queued);
+    }
+
+    function animatePreview(commit){
+      if(!preview || activeTransition) return;
+      const state=preview;
+      const end=commit?state.base-state.direction*state.width:state.base;
+      activeTransition=state;
+      track.classList.add('is-animating');
+      track.style.transition=`transform ${transitionDuration}ms cubic-bezier(.22,.72,.24,1)`;
+      state.onEnd=event=>{
+        if(event.target===track && event.propertyName==='transform') finishTransition(state,commit);
+      };
+      track.addEventListener('transitionend',state.onEnd);
+      state.timer=window.setTimeout(()=>finishTransition(state,commit),transitionDuration+100);
+      requestAnimationFrame(()=>{
+        if(activeTransition===state) track.style.transform=`translate3d(${end}px,0,0)`;
+      });
     }
 
     function show(nextIndex){
       const target=Math.max(0,Math.min(items.length-1,nextIndex));
+      if(activeTransition || pendingTarget!==null){queuedTarget=target;return;}
       if(target===index) return;
-      index=target;
-      const item=items[index];
-      const token=++loadToken;
-      image.classList.add('is-changing');
-      const loader=new Image();
-      const applyImage=()=>{
-        if(token!==loadToken) return;
-        image.src=item.src;
-        image.alt=item.alt;
-        image.classList.remove('is-changing');
-      };
-      loader.onload=applyImage;
-      loader.onerror=applyImage;
-      loader.src=item.src;
-      renderPagination();
+      if(preview) resetTrack();
+      const token=++requestToken;
+      pendingTarget=target;
+      ensureImage(target).then(()=>{
+        if(token!==requestToken || pendingTarget!==target) return;
+        pendingTarget=null;
+        const state=preparePreview(target);
+        if(state){state.programmatic=true;animatePreview(true);}
+      }).catch(()=>{
+        if(token===requestToken && pendingTarget===target) pendingTarget=null;
+      });
+    }
+
+    function cancelDragPreview(){
+      if(preview && !activeTransition) animatePreview(false);
+    }
+
+    function updateDragPreview(gesture,dx,direction){
+      const target=index+direction;
+      if(target<0 || target>=items.length){
+        if(preview && !activeTransition) resetTrack();
+        gesture.direction=direction;
+        gesture.previewTarget=null;
+        gesture.loadingTarget=null;
+        return;
+      }
+      gesture.latestDx=dx;
+      if(gesture.direction!==direction || gesture.previewTarget!==target){
+        if(preview && !activeTransition) resetTrack();
+        gesture.direction=direction;
+        gesture.previewTarget=target;
+        gesture.loadingTarget=target;
+        const gestureRef=gesture;
+        ensureImage(target).then(()=>{
+          if(pointerGesture!==gestureRef || activeTransition || gestureRef.direction!==direction || gestureRef.previewTarget!==target) return;
+          gestureRef.loadingTarget=null;
+          if(!preview || preview.target!==target) preparePreview(target);
+          applyDragOffset(gestureRef.latestDx,direction);
+        }).catch(()=>{
+          if(pointerGesture===gestureRef){gestureRef.previewTarget=null;gestureRef.loadingTarget=null;}
+        });
+        return;
+      }
+      if(!preview && gesture.loadingTarget===target) return;
+      applyDragOffset(dx,direction);
+    }
+
+    function applyDragOffset(dx,direction){
+      const state=preview;
+      if(!state || state.direction!==direction) return;
+      const offset=direction>0
+        ? Math.max(-state.width-24,Math.min(18,dx))
+        : Math.max(-state.width-18,Math.min(24,-state.width+dx));
+      state.currentOffset=offset;
+      track.style.transform=`translate3d(${offset}px,0,0)`;
     }
 
     prev.addEventListener('click',()=>show(index-1));
     next.addEventListener('click',()=>show(index+1));
     root.addEventListener('keydown',event=>{
-      if(event.key==='ArrowLeft'){event.preventDefault();show(index-1)}
-      if(event.key==='ArrowRight'){event.preventDefault();show(index+1)}
+      if(event.target.closest('button')) return;
+      if(event.key==='ArrowLeft'){event.preventDefault();show(index-1);}
+      if(event.key==='ArrowRight'){event.preventDefault();show(index+1);}
     });
-    root.addEventListener('pointerdown',event=>{pointerStart=event.clientX},{passive:true});
-    root.addEventListener('pointerup',event=>{
-      if(pointerStart===null) return;
-      const delta=event.clientX-pointerStart;
-      if(Math.abs(delta)>45) show(index+(delta<0?1:-1));
-      pointerStart=null;
+
+    imageWrap.addEventListener('pointerdown',event=>{
+      if(activeTransition || pendingTarget!==null || (preview && preview.programmatic) || !event.isPrimary || (event.pointerType==='mouse' && event.button!==0)) return;
+      pointerGesture={id:event.pointerId,startX:event.clientX,startY:event.clientY,latestDx:0,horizontal:false,cancelled:false,direction:0,previewTarget:null};
     },{passive:true});
-    root.addEventListener('pointercancel',()=>{pointerStart=null},{passive:true});
+
+    imageWrap.addEventListener('pointermove',event=>{
+      if(!pointerGesture || event.pointerId!==pointerGesture.id || pointerGesture.cancelled || activeTransition) return;
+      const dx=event.clientX-pointerGesture.startX;
+      const dy=event.clientY-pointerGesture.startY;
+      if(!pointerGesture.horizontal){
+        if(Math.abs(dy)>10 && Math.abs(dy)>Math.abs(dx)*1.15){pointerGesture.cancelled=true;return;}
+        if(Math.abs(dx)>9 && Math.abs(dx)>Math.abs(dy)*1.2){
+          pointerGesture.horizontal=true;
+          imageWrap.classList.add('is-dragging');
+          try{imageWrap.setPointerCapture(event.pointerId);}catch(_){}
+        }
+      }
+      if(!pointerGesture.horizontal) return;
+      event.preventDefault();
+      updateDragPreview(pointerGesture,dx,dx<0?1:-1);
+    },{passive:false});
+
+    function finishGesture(event){
+      if(!pointerGesture || event.pointerId!==pointerGesture.id) return;
+      const gesture=pointerGesture;
+      pointerGesture=null;
+      imageWrap.classList.remove('is-dragging');
+      const dx=event.clientX-gesture.startX;
+      const threshold=Math.max(48,Math.min(82,imageWrap.clientWidth*.14));
+      if(gesture.horizontal && Math.abs(dx)>=threshold){
+        const direction=dx<0?1:-1;
+        const target=index+direction;
+        if(target>=0 && target<items.length){
+          if(preview && preview.target===target) animatePreview(true);
+          else{
+            if(preview && !activeTransition) resetTrack();
+            show(target);
+          }
+        }else if(preview){animatePreview(false);}
+      }else if(preview){animatePreview(false);}
+      try{if(imageWrap.hasPointerCapture(event.pointerId)) imageWrap.releasePointerCapture(event.pointerId);}catch(_){}
+    }
+
+    imageWrap.addEventListener('pointerup',finishGesture,{passive:true});
+    imageWrap.addEventListener('pointercancel',event=>{
+      if(pointerGesture && event.pointerId===pointerGesture.id){pointerGesture=null;imageWrap.classList.remove('is-dragging');cancelDragPreview();}
+    },{passive:true});
+    imageWrap.addEventListener('lostpointercapture',()=>{
+      if(pointerGesture){pointerGesture=null;imageWrap.classList.remove('is-dragging');cancelDragPreview();}
+    },{passive:true});
+
+    imageWrap.addEventListener('wheel',event=>{
+      if(Math.abs(event.deltaX)<3 || Math.abs(event.deltaX)<=Math.abs(event.deltaY)*1.2) return;
+      event.preventDefault();
+      wheelDistance+=event.deltaX;
+      if(wheelTimer) window.clearTimeout(wheelTimer);
+      wheelTimer=window.setTimeout(()=>{
+        const distance=wheelDistance;
+        wheelDistance=0;
+        wheelTimer=0;
+        if(Math.abs(distance)>=55) show(index+(distance>0?1:-1));
+      },90);
+    },{passive:false});
+
+    preloadNeighbors();
     renderPagination();
   }
 

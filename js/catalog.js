@@ -2,57 +2,111 @@
   'use strict';
   const DATA=window.TVSU_DATA;
   if(!DATA) return;
+
   const $=id=>document.getElementById(id);
-  const search=$('programSearch'), faculty=$('facultyFilter'), score=$('scoreFilter'), admission=$('admissionType');
-  const subjectHost=$('subjectOptions'), grid=$('programGrid'), count=$('resultCount'), activeLabel=$('activeFilterLabel'), empty=$('emptyState');
+  const search=$('programSearch');
+  const faculty=$('facultyFilter');
+  const score=$('scoreFilter');
+  const admission=$('admissionType');
+  const subjectHost=$('subjectOptions');
+  const grid=$('programGrid');
+  const count=$('resultCount');
+  const activeLabel=$('activeFilterLabel');
+  const empty=$('emptyState');
+  const loadMore=$('loadMorePrograms');
+  const PAGE_SIZE=9;
+  const directionLabels={
+    law:'Право',
+    digital:'Цифровые технологии',
+    biology:'Биология и экология',
+    economics:'Экономика и управление',
+    psychology:'Психология',
+    languages:'Языки и коммуникации',
+    history:'История и культура',
+    education:'Педагогика'
+  };
+
   let directionFilter='';
   let expandedId='';
+  let currentResults=[];
+  let renderedCount=0;
+  let isFiltered=false;
   const checkedSubjects=new Set();
+  const programs=Array.isArray(DATA.programs)?DATA.programs:[];
+  const sourceDate=DATA.catalogMeta?.verifiedAt||'2026-12-27';
+  const sourceTotal=Number(DATA.catalogMeta?.officialListedCount)||programs.length;
 
-  function escapeHTML(value){return String(value??'').replace(/[&<>"']/g,char=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[char]));}
+  function escapeHTML(value){
+    return String(value??'').replace(/[&<>"']/g,char=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[char]));
+  }
+  function directionName(id){return directionLabels[id]||'Направление';}
+  function hasEgeData(program){
+    return Boolean(program.admissions&&Array.isArray(program.admissions.budget)&&Array.isArray(program.admissions.paid));
+  }
   function minGroupScore(group,selected){
-    const matched=selected&&selected.size?group.options.filter(option=>selected.has(option[0])):[];
-    const candidates=matched.length?matched:group.options;
+    const options=Array.isArray(group?.options)?group.options:[];
+    const matched=selected&&selected.size?options.filter(option=>selected.has(option[0])):[];
+    const candidates=matched.length?matched:options;
     if(!candidates.length) return null;
-    return Math.min(...candidates.map(option=>option[1]));
+    const values=candidates.map(option=>Number(option[1])).filter(Number.isFinite);
+    return values.length?Math.min(...values):null;
   }
   function pathStats(groups,selected){
+    if(!Array.isArray(groups)||!groups.length) return null;
     let total=0;
     for(const group of groups){
-      const score=minGroupScore(group,selected);
-      if(score===null) return null;
-      total+=score;
+      const value=minGroupScore(group,selected);
+      if(value===null) return null;
+      total+=value;
     }
     return total;
   }
   function pathSupportsSubjects(groups,selected){
     if(!selected.size) return true;
-    const available=new Set(groups.flatMap(group=>group.options.map(option=>option[0])));
+    const available=new Set((groups||[]).flatMap(group=>(group.options||[]).map(option=>option[0])));
     return Array.from(selected).every(subject=>available.has(subject));
   }
-  function variants(program){
+  function admissionVariants(program){
+    if(!hasEgeData(program)) return [];
+    const variants=[
+      {name:'Бюджет',kind:'budget',groups:program.admissions.budget||[],places:Number(program.budgetPlaces)||0},
+      {name:'Платное',kind:'paid',groups:program.admissions.paid||[],places:Number(program.paidPlaces)||0}
+    ].filter(path=>path.groups.length&&path.places>0);
     const type=admission.value;
-    if(type==='budget') return [{name:'Бюджет',kind:'budget',groups:program.admissions.budget}];
-    if(type==='paid') return [{name:'Платное',kind:'paid',groups:program.admissions.paid}];
-    return [
-      {name:'Бюджет',kind:'budget',groups:program.admissions.budget},
-      {name:'Платное',kind:'paid',groups:program.admissions.paid}
-    ];
+    if(type==='budget') return variants.filter(path=>path.kind==='budget');
+    if(type==='paid') return variants.filter(path=>path.kind==='paid');
+    return variants;
   }
-  function matchingPath(program,selected,scoreValue){
-    const paths=variants(program);
+  function matchingEgePath(program,selected,scoreValue){
+    const paths=admissionVariants(program);
+    if(!paths.length) return false;
     return paths.some(path=>{
       if(!pathSupportsSubjects(path.groups,selected)) return false;
       if(scoreValue!==null){
-        const needed=pathStats(path.groups,selected);
-        if(needed===null || scoreValue<needed) return false;
+        const required=pathStats(path.groups,selected);
+        if(required===null||scoreValue<required) return false;
       }
       return true;
     });
   }
-  function flattenText(program){return [program.code,program.name,program.profile,program.faculty].join(' ').toLocaleLowerCase('ru');}
+  function flattenText(program){
+    return [program.code,program.name,program.profile,program.faculty,program.level,program.studyForm,program.duration,directionName(program.direction)]
+      .filter(Boolean).join(' ').toLocaleLowerCase('ru');
+  }
+  function formatNumber(value){return new Intl.NumberFormat('ru-RU').format(value);}
+  function formatPlaces(value){
+    if(value===null||value===undefined||!Number.isFinite(Number(value))) return 'Не указано';
+    return Number(value)===0?'Нет':formatNumber(Number(value));
+  }
+  function formatPrice(value){
+    if(value===null||value===undefined||!Number.isFinite(Number(value))||Number(value)<=0) return 'Не указана';
+    return `${formatNumber(Number(value))} ₽`;
+  }
+  function hasActiveFilters(term,selectedFaculty,scoreValue){
+    return Boolean(term||selectedFaculty||directionFilter||checkedSubjects.size||scoreValue!==null||admission.value!=='any');
+  }
   function renderSubjectFilters(){
-    subjectHost.innerHTML=DATA.subjects.map((subject,index)=>{
+    subjectHost.innerHTML=(DATA.subjects||[]).map((subject,index)=>{
       const id=`subject-${index}`;
       return `<span class="subject-option"><input type="checkbox" id="${id}" value="${escapeHTML(subject)}"><label for="${id}">${escapeHTML(subject)}</label></span>`;
     }).join('');
@@ -62,85 +116,161 @@
     }));
   }
   function renderFacultyOptions(){
-    faculty.insertAdjacentHTML('beforeend',DATA.faculties.map(item=>`<option value="${escapeHTML(item)}">${escapeHTML(item)}</option>`).join(''));
+    const values=[...new Set([...(DATA.faculties||[]),...programs.map(program=>program.faculty).filter(Boolean)])];
+    values.forEach(item=>faculty.insertAdjacentHTML('beforeend',`<option value="${escapeHTML(item)}">${escapeHTML(item)}</option>`));
   }
   function formatExamGroup(group){
-    const options=group.options.map(option=>`${escapeHTML(option[0])} <em>${option[1]}</em>`).join(' <span aria-hidden="true">/</span> ');
+    const options=(group.options||[]).map(option=>`${escapeHTML(option[0])} <em>${escapeHTML(option[1])}</em>`).join(' <span aria-hidden="true">/</span> ');
     return `<div class="exam-group"><span class="exam-group-label">${escapeHTML(group.label)}</span><span class="exam-group-items">${options}</span></div>`;
   }
-  function summaryMinimum(program,kind){
-    const val=pathStats(program.admissions[kind],new Set());
-    return val===null?'—':val;
+  function renderMeta(program){
+    const fields=[
+      ['Уровень',program.level],
+      ['Форма обучения',program.studyForm],
+      ['Срок обучения',program.duration],
+      ['Бюджетных мест',formatPlaces(program.budgetPlaces)],
+      ['Платных мест',formatPlaces(program.paidPlaces)],
+      ['Стоимость в год',formatPrice(program.tuition)],
+      ['Проходной балл прошлого года',program.passingScore===null||program.passingScore===undefined?'Не опубликован':String(program.passingScore)]
+    ].filter(([,value])=>value!==null&&value!==undefined&&value!=='');
+    return `<div class="program-meta-grid">${fields.map(([label,value])=>`<div class="program-meta-item"><span>${escapeHTML(label)}</span><strong>${escapeHTML(value)}</strong></div>`).join('')}</div>`;
+  }
+  function renderOtherEntranceTests(program){
+    const tests=Array.isArray(program.additionalEntranceTests)?program.additionalEntranceTests:[];
+    if(!tests.length) return '';
+    return `<div class="additional-entrance-tests"><h4>Дополнительные вступительные испытания</h4><ul>${tests.map(test=>`<li>${escapeHTML(test.name)} — минимальный балл ${escapeHTML(test.minimum)}</li>`).join('')}</ul></div>`;
+  }
+  function renderAdmissionDetails(program){
+    const otherTests=renderOtherEntranceTests(program);
+    if(!hasEgeData(program)){
+      return `<div class="program-admission-note">Для этого уровня обучения применяются вступительные испытания, установленные университетом. Актуальный перечень и требования смотри в официальной карточке программы.</div>${otherTests}`;
+    }
+    const paths=admissionVariants(program);
+    if(!paths.length){
+      const note=otherTests?'': '<div class="program-admission-note">На дату сверки в общей карточке не указаны доступные бюджетные или платные места для этой программы. Проверь актуальные условия на официальной странице программы.</div>';
+      return `${note}${otherTests}`;
+    }
+    return `<h4>Минимальные баллы ЕГЭ по официальной карточке ТвГУ</h4>${paths.map(path=>{
+      const total=pathStats(path.groups,new Set());
+      const groups=path.groups.map(formatExamGroup).join('');
+      return `<div class="admission-path"><h4>${path.name}${total===null?'':` · минимальная сумма от ${total}`}</h4><div class="exam-groups">${groups}</div></div>`;
+    }).join('')}${otherTests}`;
   }
   function renderCard(program){
     const opened=expandedId===program.id;
-    const details=variants(program).map(path=>{
-      const title=path.name;
-      const groups=path.groups.map(formatExamGroup).join('');
-      const total=pathStats(path.groups,new Set());
-      return `<div class="admission-path"><h4>${title} · минимальная сумма от ${total}</h4><div class="exam-groups">${groups}</div></div>`;
-    }).join('');
-    const minBudget=summaryMinimum(program,'budget');
-    const minPaid=summaryMinimum(program,'paid');
+    const facultyLabel=program.faculty||'Подразделение не указано в общей карточке';
+    const url=program.url||'https://tversu.ru/programs/?accessible=true';
     return `<article class="program-card${opened?' is-open':''}" data-program-id="${escapeHTML(program.id)}">
       <button class="program-toggle" type="button" aria-expanded="${opened?'true':'false'}" aria-controls="program-details-${escapeHTML(program.id)}">
-        <div class="program-card-top"><span class="program-code">${escapeHTML(program.code)}</span><span class="program-level">Бакалавриат</span><span class="program-direction-chip">${escapeHTML(program.directionLabel||directionName(program.direction))}</span></div>
+        <div class="program-card-top"><span class="program-code">${escapeHTML(program.code)}</span><span class="program-level">${escapeHTML(program.level||'Уровень не указан')}</span><span class="program-direction-chip">${escapeHTML(directionName(program.direction))}</span></div>
         <h3>${escapeHTML(program.name)}</h3><p class="program-profile">${escapeHTML(program.profile)}</p>
-        <div class="program-card-bottom"><span class="program-faculty">${escapeHTML(program.faculty)}</span><span class="program-open-label">${opened?'Свернуть':'Подробнее'} <span aria-hidden="true">${opened?'−':'+'}</span></span></div>
+        <div class="program-card-bottom"><span class="program-faculty">${escapeHTML(facultyLabel)}</span><span class="program-open-label">${opened?'Свернуть':'Подробнее'} <span aria-hidden="true">${opened?'−':'+'}</span></span></div>
       </button>
       <div class="program-details" id="program-details-${escapeHTML(program.id)}" ${opened?'':'hidden'}>
-        ${details}
-        <div class="program-detail-links"><a href="${escapeHTML(program.url)}" target="_blank" rel="noopener">Страница программы / каталог ↗</a><a href="https://priem.tversu.ru/pages/3713" target="_blank" rel="noopener">Правила приёма 2026 ↗</a></div>
+        ${renderMeta(program)}
+        ${renderAdmissionDetails(program)}
+        <div class="program-detail-links"><a href="${escapeHTML(url)}" target="_blank" rel="noopener">Карточка программы на сайте ТвГУ ↗</a><a href="https://tversu.ru/admissions/" target="_blank" rel="noopener">Приёмная комиссия и актуальные правила ↗</a></div>
       </div>
     </article>`;
   }
-  function directionName(id){
-    return ({law:'Право',digital:'Цифровые технологии',biology:'Биология и химия',economics:'Экономика',psychology:'Психология',languages:'Языки',history:'История',education:'Педагогика',geography:'География'})[id]||'Направление';
+  function updateSummary(){
+    const total=currentResults.length;
+    if(isFiltered){
+      count.textContent=`Найдено программ: ${total} из ${programs.length}`;
+      renderedCount=total;
+    }else{
+      count.textContent=`Показано ${renderedCount} из ${total} программ`;
+    }
+    if(loadMore){
+      const remaining=Math.max(0,total-renderedCount);
+      const batch=Math.min(PAGE_SIZE,remaining);
+      loadMore.hidden=isFiltered||remaining===0;
+      loadMore.textContent=remaining>0?`Показать ещё ${batch} ${batch===1?'программу':batch>=2&&batch<=4?'программы':'программ'}`:'Показаны все программы';
+    }
   }
   function render(){
     const term=search.value.trim().toLocaleLowerCase('ru');
     const selectedFaculty=faculty.value;
-    const scoreValue=score.value.trim()===''?null:Number(score.value);
-    const filtered=DATA.programs.filter(program=>{
+    const enteredScore=score.value.trim()===''?null:Number(score.value);
+    const scoreValue=Number.isFinite(enteredScore)?enteredScore:null;
+    isFiltered=hasActiveFilters(term,selectedFaculty,scoreValue);
+
+    currentResults=programs.filter(program=>{
       if(term&&!flattenText(program).includes(term)) return false;
       if(selectedFaculty&&program.faculty!==selectedFaculty) return false;
       if(directionFilter&&program.direction!==directionFilter) return false;
-      if(!matchingPath(program,checkedSubjects,scoreValue)) return false;
+      if(admission.value==='budget'&&!(Number(program.budgetPlaces)>0)) return false;
+      if(admission.value==='paid'&&!(Number(program.paidPlaces)>0)) return false;
+      if((checkedSubjects.size||scoreValue!==null)&&!matchingEgePath(program,checkedSubjects,scoreValue)) return false;
       return true;
     });
-    count.textContent=`Найдено программ: ${filtered.length} из ${DATA.programs.length}`;
+
+    if(expandedId&&!currentResults.some(program=>program.id===expandedId)) expandedId='';
+    renderedCount=isFiltered?currentResults.length:Math.min(PAGE_SIZE,currentResults.length);
+    grid.innerHTML=currentResults.slice(0,renderedCount).map(renderCard).join('');
+
     const active=[];
     if(directionFilter) active.push(`направление: ${directionName(directionFilter)}`);
     if(selectedFaculty) active.push(selectedFaculty);
     if(checkedSubjects.size) active.push(`ЕГЭ: ${Array.from(checkedSubjects).join(', ')}`);
-    if(scoreValue!==null) active.push(`от ${scoreValue} баллов`);
+    if(scoreValue!==null) active.push(`сумма ЕГЭ от ${scoreValue}`);
+    if(admission.value==='budget') active.push('есть бюджетные места');
+    if(admission.value==='paid') active.push('есть платные места');
     if(term) active.push(`поиск «${term}»`);
-    activeLabel.textContent=active.length?active.join(' · '):'2026 · минимальные баллы ЕГЭ';
-    grid.innerHTML=filtered.map(renderCard).join('');
-    const hasUserFilters=Boolean(term||selectedFaculty||directionFilter||checkedSubjects.size||scoreValue!==null||admission.value!=='any');
-    empty.hidden=filtered.length>0||!hasUserFilters;
+    activeLabel.textContent=active.length?active.join(' · '):`Официальный каталог ТвГУ · сверено ${sourceDate.split('-').reverse().join('.')}`;
+    empty.hidden=currentResults.length>0||!isFiltered;
+    updateSummary();
+  }
+  function showMore(){
+    if(isFiltered||renderedCount>=currentResults.length) return;
+    const oldCount=renderedCount;
+    renderedCount=Math.min(currentResults.length,renderedCount+PAGE_SIZE);
+    const nextBatch=currentResults.slice(oldCount,renderedCount);
+    if(nextBatch.length) grid.insertAdjacentHTML('beforeend',nextBatch.map(renderCard).join(''));
+    updateSummary();
   }
   function reset(){
     search.value='';faculty.value='';score.value='';admission.value='any';directionFilter='';expandedId='';
     checkedSubjects.clear();subjectHost.querySelectorAll('input').forEach(input=>input.checked=false);
     render();
   }
+
   search.addEventListener('input',render);
   faculty.addEventListener('change',render);
   score.addEventListener('input',render);
   admission.addEventListener('change',render);
+  if(loadMore) loadMore.addEventListener('click',showMore);
   $('resetFilters').addEventListener('click',reset);
   grid.addEventListener('click',event=>{
     const button=event.target.closest('.program-toggle');
     if(!button) return;
     const card=button.closest('.program-card');
+    if(!card) return;
     const id=card.dataset.programId;
-    expandedId=expandedId===id?'':id;
-    render();
+    const opening=expandedId!==id;
+
     if(expandedId){
-      const fresh=grid.querySelector(`[data-program-id="${CSS.escape(expandedId)}"]`);
-      if(fresh) fresh.querySelector('.program-toggle').focus({preventScroll:true});
+      const previous=grid.querySelector(`.program-card[data-program-id="${CSS.escape(expandedId)}"]`);
+      if(previous){
+        previous.classList.remove('is-open');
+        const previousButton=previous.querySelector('.program-toggle');
+        const previousDetails=previous.querySelector('.program-details');
+        if(previousButton){
+          previousButton.setAttribute('aria-expanded','false');
+          const label=previousButton.querySelector('.program-open-label');
+          if(label) label.innerHTML='Подробнее <span aria-hidden="true">+</span>';
+        }
+        if(previousDetails) previousDetails.hidden=true;
+      }
     }
+
+    expandedId=opening?id:'';
+    card.classList.toggle('is-open',opening);
+    button.setAttribute('aria-expanded',String(opening));
+    const details=card.querySelector('.program-details');
+    if(details) details.hidden=!opening;
+    const label=button.querySelector('.program-open-label');
+    if(label) label.innerHTML=opening?'Свернуть <span aria-hidden="true">−</span>':'Подробнее <span aria-hidden="true">+</span>';
   });
   window.addEventListener('tvsu:direction-select',event=>{
     directionFilter=event.detail?.direction||'';
@@ -149,5 +279,8 @@
     render();
   });
   window.addEventListener('tvsu:clear-direction',()=>{directionFilter='';render()});
-  renderFacultyOptions();renderSubjectFilters();render();
+
+  renderFacultyOptions();
+  renderSubjectFilters();
+  render();
 })();
