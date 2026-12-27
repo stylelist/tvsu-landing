@@ -44,6 +44,8 @@
     let requestToken = 0;
     let wheelDistance = 0;
     let wheelTimer = 0;
+    let galleryLoadingStarted = false;
+    let galleryObserver = null;
     const imageCache = new Map();
     const pageButtons = new Map();
     let pageLayoutKey = '';
@@ -94,41 +96,76 @@
       });
     }
 
-    function imageEntry(position){
-      if(position<0 || position>=items.length) return null;
-      if(imageCache.has(position)) return imageCache.get(position);
-      const img=new Image();
-      img.decoding='async';
+    function setImagePriority(img,priority){
       img.loading='eager';
+      img.decoding='async';
+      if('fetchPriority' in img) img.fetchPriority=priority;
+    }
+
+    function imageEntry(position,priority='low'){
+      if(position<0 || position>=items.length) return null;
+      if(imageCache.has(position)){
+        const cached=imageCache.get(position);
+        if(priority==='high') setImagePriority(cached.image,'high');
+        return cached;
+      }
+      const img=new Image();
+      setImagePriority(img,priority);
       img.alt=items[position].alt;
       img.draggable=false;
       img.className='gallery-image';
       img.addEventListener('dragstart',event=>event.preventDefault());
-      const entry={image:img,promise:null};
+      const entry={image:img,promise:null,loaded:false};
       imageCache.set(position,entry);
-      img.src=items[position].src;
-      entry.promise=waitForDecodedImage(img);
+      entry.promise=waitForDecodedImage(img).then(decoded=>{
+        entry.loaded=true;
+        return decoded;
+      }).catch(error=>{
+        // A failed request must not poison the cache forever; a later attempt can retry.
+        if(imageCache.get(position)===entry) imageCache.delete(position);
+        throw error;
+      });
+      img.src=new URL(items[position].src,document.baseURI).href;
       return entry;
     }
 
-    function ensureImage(position){
-      const entry=imageEntry(position);
+    function ensureImage(position,priority='low'){
+      const entry=imageEntry(position,priority);
       return entry ? entry.promise : Promise.reject(new Error('Фотография вне диапазона'));
     }
 
-    // Only the active photo and its immediate neighbours are kept warm.
-    // This avoids eager-loading every gallery image on the first page visit.
+    // Load only when this gallery approaches the viewport. The active image gets
+    // high priority; immediate neighbours are decoded in the background at low
+    // priority. Successfully fetched nodes stay in the small in-page cache so
+    // revisiting a photo does not create another request or decode cycle.
+    // The full gallery set is only 16 photographs, so retaining visited entries is bounded.
     function preloadNeighbors(){
-      if(index>0) ensureImage(index-1).catch(()=>{});
-      if(index+1<items.length) ensureImage(index+1).catch(()=>{});
-      for(const [position,entry] of imageCache){
-        if(Math.abs(position-index)>1 && entry.image.parentNode!==track) imageCache.delete(position);
-      }
+      if(!galleryLoadingStarted) return;
+      if(index>0) ensureImage(index-1,'low').catch(()=>{});
+      if(index+1<items.length) ensureImage(index+1,'low').catch(()=>{});
     }
 
-    const initialImagePromise=waitForDecodedImage(image);
-    initialImagePromise.catch(()=>{});
-    imageCache.set(0,{image,promise:initialImagePromise});
+    function startGalleryLoading(){
+      if(galleryLoadingStarted) return;
+      galleryLoadingStarted=true;
+      setImagePriority(image,'high');
+      ensureImage(index,'high').catch(()=>{});
+      // Start neighbouring requests immediately after the active request is
+      // marked high priority; the browser schedules them with lower priority.
+      preloadNeighbors();
+      if(galleryObserver){galleryObserver.disconnect();galleryObserver=null;}
+    }
+
+    const initialEntry={image,promise:waitForDecodedImage(image),loaded:false};
+    initialEntry.promise=initialEntry.promise.then(decoded=>{
+      initialEntry.loaded=true;
+      return decoded;
+    }).catch(error=>{
+      if(imageCache.get(0)===initialEntry) imageCache.delete(0);
+      throw error;
+    });
+    initialEntry.promise.catch(()=>{});
+    imageCache.set(0,initialEntry);
 
     function getVisiblePages(current,total){
       if(total<=7) return Array.from({length:total},(_,page)=>page);
@@ -259,8 +296,9 @@
       if(target===index) return;
       if(preview) resetTrack();
       const token=++requestToken;
+      startGalleryLoading();
       pendingTarget=target;
-      ensureImage(target).then(()=>{
+      ensureImage(target,'high').then(()=>{
         if(token!==requestToken || pendingTarget!==target) return;
         pendingTarget=null;
         const state=preparePreview(target);
@@ -290,7 +328,8 @@
         gesture.previewTarget=target;
         gesture.loadingTarget=target;
         const gestureRef=gesture;
-        ensureImage(target).then(()=>{
+        startGalleryLoading();
+        ensureImage(target,'high').then(()=>{
           if(pointerGesture!==gestureRef || activeTransition || gestureRef.direction!==direction || gestureRef.previewTarget!==target) return;
           gestureRef.loadingTarget=null;
           if(!preview || preview.target!==target) preparePreview(target);
@@ -323,6 +362,7 @@
     });
 
     imageWrap.addEventListener('pointerdown',event=>{
+      startGalleryLoading();
       if(activeTransition || pendingTarget!==null || (preview && preview.programmatic) || !event.isPrimary || (event.pointerType==='mouse' && event.button!==0)) return;
       pointerGesture={id:event.pointerId,startX:event.clientX,startY:event.clientY,latestDx:0,horizontal:false,cancelled:false,direction:0,previewTarget:null};
     },{passive:true});
@@ -386,8 +426,19 @@
       },90);
     },{passive:false});
 
-    preloadNeighbors();
     renderPagination();
+
+    // Keep below-the-fold galleries out of the initial network burst. Start the
+    // active image and its neighbours shortly before the gallery enters view.
+    if('IntersectionObserver' in window){
+      galleryObserver=new IntersectionObserver(entries=>{
+        if(entries.some(entry=>entry.isIntersecting)) startGalleryLoading();
+      },{root:null,rootMargin:'1200px 0px',threshold:0});
+      galleryObserver.observe(root);
+      root.addEventListener('focusin',startGalleryLoading,{once:true});
+    }else{
+      startGalleryLoading();
+    }
   }
 
   document.addEventListener('DOMContentLoaded',()=>{

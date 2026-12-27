@@ -18,13 +18,13 @@
       part.panel.inert=!open;
     }
 
-    // Keep answer panels in the layout so CSS can animate intrinsic height
-    // (with a grid-track fallback in browsers without interpolate-size).
-    // Closed panels are collapsed and inert rather than display:none.
+    // FAQ state is intentionally not restored from markup or browser storage:
+    // every page load starts with all answers closed and requires a user action.
+    // Keep panels in the layout after initialization so the CSS height animation
+    // can run; the collapsed state remains inert and inaccessible.
     parts.forEach(part=>{
-      const initiallyOpen=part.item.classList.contains('is-open')||part.button.getAttribute('aria-expanded')==='true';
       part.panel.hidden=false;
-      setOpen(part,initiallyOpen);
+      setOpen(part,false);
     });
 
     parts.forEach(part=>part.button.addEventListener('click',()=>{
