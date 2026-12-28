@@ -795,3 +795,37 @@
 @media (max-width:420px){
   .hero-content{left:16px;right:16px}
 }
+
+
+/* Compact phone viewports: keep the complete hero composition inside its own
+   normal-flow section instead of clipping the content between the header and
+   ticker rows. The vh declaration is the fallback; svh is preferred where
+   supported so expanding/collapsing browser chrome does not resize the scene. */
+@media (max-width:720px){
+  .hero-stage{height:100vh;min-height:584px}
+}
+@supports (height:100svh){
+  @media (max-width:720px){
+    .hero-stage{height:max(100svh,584px);min-height:0}
+  }
+}
+@media (max-width:720px) and (max-height:560px){
+  .hero-stage{height:620px;min-height:620px}
+}
+@supports (height:100svh){
+  @media (max-width:720px) and (max-height:560px){
+    .hero-stage{height:max(100svh,620px);min-height:0}
+  }
+}
+
+/* Short landscape phone/tablet-height viewports still need enough vertical
+   room for the original two-column hero. Let the section grow in normal flow
+   rather than clipping the brand panel or the introduction copy. */
+@media (min-width:721px) and (max-height:560px){
+  .hero-stage{height:520px;min-height:0}
+}
+@supports (height:100svh){
+  @media (min-width:721px) and (max-height:560px){
+    .hero-stage{height:max(100svh,520px);min-height:0}
+  }
+}

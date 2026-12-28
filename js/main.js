@@ -64,14 +64,33 @@
           content.style.removeProperty('--hero-content-bottom');
           return;
         }
+
+        /*
+         * Keep all measurements in hero-stage-local coordinates.
+         * The header is fixed to the viewport while hero-stage moves with the
+         * document. Subtracting stageRect.top from headerRect.bottom made the
+         * top inset grow with scrollY whenever mobile browser chrome emitted a
+         * visualViewport resize event. Use the fixed header's own height and
+         * the ribbons' offset inside the stage instead.
+         */
         const stageRect=stage.getBoundingClientRect();
-        const headerRect=header.getBoundingClientRect();
         const ribbonsRect=ribbons.getBoundingClientRect();
+        const headerHeight=header.getBoundingClientRect().height;
+        const stageHeight=stage.clientHeight||stageRect.height;
+        const ribbonsTopInStage=ribbonsRect.top-stageRect.top;
         const gap=Math.max(14,Math.min(22,window.innerWidth*.045));
-        const top=Math.max(0,headerRect.bottom-stageRect.top+gap);
-        const bottom=Math.max(0,stageRect.bottom-ribbonsRect.top+gap);
-        content.style.setProperty('--hero-content-top',`${top}px`);
-        content.style.setProperty('--hero-content-bottom',`${bottom}px`);
+        const top=Math.max(0,headerHeight+gap);
+        const bottom=Math.max(0,stageHeight-ribbonsTopInStage+gap);
+        const topValue=`${top}px`;
+        const bottomValue=`${bottom}px`;
+
+        /* Avoid redundant style writes when only the page scroll position changed. */
+        if(content.style.getPropertyValue('--hero-content-top')!==topValue){
+          content.style.setProperty('--hero-content-top',topValue);
+        }
+        if(content.style.getPropertyValue('--hero-content-bottom')!==bottomValue){
+          content.style.setProperty('--hero-content-bottom',bottomValue);
+        }
       });
     };
 
