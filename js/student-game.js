@@ -30,6 +30,7 @@
   const actionHint = $('[data-game-action-hint]');
   const contextToast = $('[data-game-context-toast]');
   const actionControl = $('[data-game-control="action"]');
+  const touchControls = $('[data-game-touch-controls]');
   const statusNode = $('[data-game-status]');
   const stageLabel = $('[data-game-stage-label]');
   const stageCount = $('[data-game-stage-count]');
@@ -160,6 +161,7 @@
   const activeKeys = new Map();
   const blockedKeysUntilRelease = new Set();
   let lastActionState = null;
+  let actionControlAvailable = false;
   let activeContextNoticeKey = '';
   let finaleFxStartedAt = 0;
   let finaleFxEndsAt = 0;
@@ -279,6 +281,24 @@
     return platform.x + 180;
   }
 
+  function syncTouchControlsState() {
+    if (!touchControls) return;
+    const sessionStarted = gameState !== 'start';
+    const controlsLocked = gameState !== 'playing';
+
+    /* Keep the controls in normal document flow for the whole game session.
+       Lock interaction during dialogs without hiding the panel or changing its size. */
+    root.classList.toggle('is-playing', sessionStarted);
+    touchControls.classList.toggle('is-locked', controlsLocked);
+    touchControls.setAttribute('aria-disabled', String(controlsLocked));
+    if ('inert' in touchControls) touchControls.inert = controlsLocked;
+
+    touchControls.querySelectorAll('button[data-game-control]').forEach(button => {
+      const disabled = controlsLocked || (button.dataset.gameControl === 'action' && !actionControlAvailable);
+      if (button.disabled !== disabled) button.disabled = disabled;
+    });
+  }
+
   function showOverlay(name) {
     if (name) hideContextNotice();
     startOverlay.hidden = name !== 'start';
@@ -286,7 +306,7 @@
     puzzleOverlay.hidden = name !== 'puzzle';
     quizOverlay.hidden = name !== 'quiz';
     finaleOverlay.hidden = name !== 'final';
-    root.classList.toggle('is-playing', gameState === 'playing');
+    syncTouchControlsState();
   }
 
   function hideContextNotice(clearKey = true) {
@@ -398,9 +418,10 @@
       actionHint.hidden = !nextState;
       if (nextState && actionHint.textContent !== availability.message) actionHint.textContent = availability.message;
     }
-    if (actionControl) actionControl.disabled = !nextState;
+    actionControlAvailable = nextState;
     if (lastActionState !== nextState && nextState) setStatus(availability.message);
     lastActionState = nextState;
+    syncTouchControlsState();
   }
 
   function resetInput() {

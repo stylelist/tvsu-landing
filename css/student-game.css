@@ -224,3 +224,87 @@
   .life-section{padding-bottom:36px}
   .tvsu-game-section{padding-top:38px}
 }
+
+/* Keep the mobile game frame geometry stable while dialogs are open. */
+.tvg-touch-controls{transition:opacity .16s ease}
+.tvg-touch-controls.is-locked{opacity:.78}
+.tvg-touch-controls.is-locked .tvg-control-button{cursor:default}
+
+/* Game overlays live strictly inside .tvg-viewport (below the progress bar).
+   On short screens, anchor modal cards at the top of that safe area and scroll
+   inside the card itself, so its title and close button can never scroll away. */
+.tvg-start-card,
+.tvg-dialog-card,
+.tvg-mechanic-card,
+.tvg-finale-card{
+  box-sizing:border-box;
+  max-height:100%;
+  overflow-y:auto;
+  overscroll-behavior:contain;
+}
+@media (max-width:720px){
+  .tvg-dialog-overlay,
+  .tvg-puzzle-overlay,
+  .tvg-quiz-overlay,
+  .tvg-finale-overlay{
+    align-items:flex-start;
+    justify-content:center;
+    overflow-y:auto;
+    overflow-x:hidden;
+    padding-top:max(10px,env(safe-area-inset-top));
+    padding-right:10px;
+    padding-bottom:max(10px,env(safe-area-inset-bottom));
+    padding-left:10px;
+  }
+  .tvg-dialog-card,
+  .tvg-mechanic-card,
+  .tvg-finale-card{
+    flex:0 0 auto;
+    width:min(100%,560px);
+    max-height:100%;
+    overflow-y:auto;
+    -webkit-overflow-scrolling:touch;
+  }
+}
+@media (max-height:520px){
+  .tvg-dialog-overlay,
+  .tvg-puzzle-overlay,
+  .tvg-quiz-overlay,
+  .tvg-finale-overlay{
+    align-items:flex-start;
+    overflow-y:auto;
+    padding-top:max(10px,env(safe-area-inset-top));
+  }
+  .tvg-dialog-card,
+  .tvg-mechanic-card,
+  .tvg-finale-card{max-height:100%;overflow-y:auto}
+}
+
+/* Checkpoint story cards sit at the bottom of the game viewport, immediately
+   above the touch-control strip. Other overlays keep their existing position. */
+@media (max-width:720px){
+  .tvg-dialog-overlay{
+    align-items:flex-end;
+    justify-content:center;
+    overflow:hidden;
+    padding:8px 10px 8px;
+  }
+  .tvg-dialog-card{
+    flex:0 1 auto;
+    min-height:0;
+    max-height:100%;
+    overflow-y:auto;
+    overscroll-behavior:contain;
+    -webkit-overflow-scrolling:touch;
+    margin:0;
+  }
+}
+@media (max-height:520px){
+  .tvg-dialog-overlay{
+    align-items:flex-end;
+    overflow:hidden;
+    padding-top:8px;
+    padding-bottom:8px;
+  }
+  .tvg-dialog-card{max-height:100%;overflow-y:auto}
+}
