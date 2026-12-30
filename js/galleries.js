@@ -145,6 +145,27 @@
       if(index+1<items.length) ensureImage(index+1,'low').catch(()=>{});
     }
 
+    // After this gallery approaches the viewport, progressively prepare its
+    // remaining bounded image set during idle time at low network priority.
+    let backgroundPreloadStarted=false;
+    let backgroundPreloadCursor=0;
+    function scheduleBackgroundPreload(){
+      if(!galleryLoadingStarted || backgroundPreloadStarted) return;
+      backgroundPreloadStarted=true;
+      const runNext=()=>{
+        while(backgroundPreloadCursor<items.length && imageCache.has(backgroundPreloadCursor)) backgroundPreloadCursor++;
+        if(backgroundPreloadCursor>=items.length) return;
+        const position=backgroundPreloadCursor++;
+        ensureImage(position,'low').catch(()=>{});
+        if(backgroundPreloadCursor<items.length){
+          if('requestIdleCallback' in window) window.requestIdleCallback(runNext,{timeout:1200});
+          else window.setTimeout(runNext,180);
+        }
+      };
+      if('requestIdleCallback' in window) window.requestIdleCallback(runNext,{timeout:1000});
+      else window.setTimeout(runNext,120);
+    }
+
     function startGalleryLoading(){
       if(galleryLoadingStarted) return;
       galleryLoadingStarted=true;
@@ -153,6 +174,7 @@
       // Start neighbouring requests immediately after the active request is
       // marked high priority; the browser schedules them with lower priority.
       preloadNeighbors();
+      scheduleBackgroundPreload();
       if(galleryObserver){galleryObserver.disconnect();galleryObserver=null;}
     }
 

@@ -31,6 +31,10 @@
   let currentResults=[];
   let renderedCount=0;
   let isFiltered=false;
+  // В некоторых браузерах прокрутка документа округляется до целого CSS-пикселя.
+  // Сохраняем дробный остаток, чтобы обратные изменения раскладки взаимно
+  // сокращались, а погрешность не прибавлялась при каждом открытии/закрытии.
+  let scrollCompensationRemainder=0;
   const checkedSubjects=new Set();
   const programs=Array.isArray(DATA.programs)?DATA.programs:[];
   const sourceDate=DATA.catalogMeta?.verifiedAt||'2026-12-27';
@@ -173,6 +177,147 @@
       </div>
     </article>`;
   }
+  // В десктопной сетке раскрытая карточка занимает две из трёх колонок.
+  // Чтобы она не переносилась из-за уже занятых колонок, формируем отдельную
+  // пару из раскрытой карточки и одного соседа, сохраняя полные тройки вокруг.
+  function getGridColumnCount(){
+    const template=window.getComputedStyle(grid).gridTemplateColumns;
+    return template&&template!=='none'?template.trim().split(/\s+/).length:1;
+  }
+  function arrangeVisiblePrograms(items){
+    if(!expandedId||getGridColumnCount()!==3||items.length<2) return items;
+    const expandedIndex=items.findIndex(program=>String(program.id)===String(expandedId));
+    if(expandedIndex<0) return items;
+
+    const before=items.slice(0,expandedIndex);
+    const expanded=items[expandedIndex];
+    const after=items.slice(expandedIndex+1);
+    const rowPosition=expandedIndex%3;
+
+    // Первая позиция строки: раскрытая карточка + следующий элемент.
+    if(rowPosition===0&&after.length){
+      return [...before,expanded,after[0],...after.slice(1)];
+    }
+
+    // Средняя позиция строки: предыдущий элемент + раскрытая карточка.
+    if(rowPosition===1){
+      const companion=before.pop();
+      return [...before,companion,expanded,...after];
+    }
+
+    // Последняя позиция строки: оставляем первый элемент тройки перед
+    // раскрытой карточкой, а средний переносим сразу за пару.
+    if(rowPosition===2){
+      const displaced=before.splice(before.length-2,1)[0];
+      const companion=before.pop();
+      return [...before,displaced,expanded,companion,...after];
+    }
+
+    // Если раскрыта последняя карточка каталога и следующего соседа нет,
+    // используем предыдущую карточку, а остаток предыдущей строки переносим
+    // в конец. Неполной может остаться только естественная последняя строка.
+    if(before.length){
+      const companion=before.pop();
+      const displaced=before.splice(-2);
+      return [...before,companion,expanded,...displaced];
+    }
+    return items;
+  }
+  function renderVisibleCards(){
+    const visible=currentResults.slice(0,renderedCount);
+    grid.innerHTML=arrangeVisiblePrograms(visible).map(renderCard).join('');
+  }
+  // getBoundingClientRect() учитывает hover- и FLIP-трансформации.
+  // Это только визуальные смещения, их нельзя принимать за изменение
+  // геометрии документа при компенсации прокрутки после перестроения карточек.
+  function getTransformTranslateY(transform){
+    const Matrix=window.DOMMatrixReadOnly||window.DOMMatrix;
+    if(Matrix){
+      try{return new Matrix(transform).m42}catch(error){}
+    }
+    // Резервный разбор для браузеров без DOMMatrix: computed CSS transform
+    // сериализуется в виде matrix() или matrix3d().
+    const values=transform.slice(transform.indexOf('(')+1,-1).split(',').map(Number);
+    if(transform.startsWith('matrix3d(')) return Number(values[13])||0;
+    if(transform.startsWith('matrix(')) return Number(values[5])||0;
+    return 0;
+  }
+  function getLayoutViewportTop(element){
+    let visualTranslateY=0;
+    for(let node=element;node&&node.nodeType===1;node=node.parentElement){
+      const transform=window.getComputedStyle(node).transform;
+      if(transform&&transform!=='none') visualTranslateY+=getTransformTranslateY(transform);
+    }
+    return element.getBoundingClientRect().top-visualTranslateY;
+  }
+  function compensateLayoutScroll(delta){
+    const accumulated=scrollCompensationRemainder+delta;
+    const wholePixelAdjustment=Math.round(accumulated);
+    if(!wholePixelAdjustment){
+      scrollCompensationRemainder=accumulated;
+      return 0;
+    }
+
+    // Сохраняем только дробный остаток округления. Если страница находится
+    // у верхней или нижней границы, неприменённая целая поправка не должна
+    // переноситься на последующий, уже не связанный с ней клик.
+    scrollCompensationRemainder=accumulated-wholePixelAdjustment;
+    if(Math.abs(scrollCompensationRemainder)<0.001) scrollCompensationRemainder=0;
+
+    const before=window.scrollY;
+    window.scrollBy({top:wholePixelAdjustment,left:0,behavior:'instant'});
+    return window.scrollY-before;
+  }
+  function reorderVisibleCards(animate=true,anchorCard=null,anchorViewportTop=null){
+    const ordered=arrangeVisiblePrograms(currentResults.slice(0,renderedCount));
+    const cards=new Map(Array.from(grid.children).map(card=>[card.dataset.programId,card]));
+    const desired=ordered.map(program=>cards.get(String(program.id))).filter(Boolean);
+    const current=Array.from(grid.children);
+    const orderChanged=desired.length!==current.length||!desired.every((card,index)=>card===current[index]);
+
+    const firstRects=new Map();
+    if(animate){
+      current.forEach(card=>firstRects.set(card,card.getBoundingClientRect()));
+    }
+    if(orderChanged){
+      const fragment=document.createDocumentFragment();
+      desired.forEach(card=>fragment.appendChild(card));
+      grid.appendChild(fragment);
+    }
+
+    // После закрытия предыдущей карточки или перестановки новая карточка
+    // может геометрически сместиться. Компенсируем только эту разницу,
+    // чтобы нажатый элемент сохранил прежнюю координату в окне.
+    let appliedScrollAdjustment=0;
+    if(anchorCard?.isConnected&&Number.isFinite(anchorViewportTop)){
+      const anchorDelta=getLayoutViewportTop(anchorCard)-anchorViewportTop;
+      // Компенсируем только реальное изменение раскладки, исключая hover/FLIP.
+      // Дробную часть сохраняем между операциями, чтобы обратные изменения
+      // взаимно сокращались, а округление scrollY не создавало накопительный дрейф.
+      if(Math.abs(anchorDelta)>0.001){
+        appliedScrollAdjustment=compensateLayoutScroll(anchorDelta);
+      }
+    }
+
+    if(!orderChanged||!animate||window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    desired.forEach(card=>{
+      const first=firstRects.get(card);
+      if(!first||typeof card.animate!=='function') return;
+      const last=card.getBoundingClientRect();
+      // На время FLIP-анимации нажатую карточку оставляем на прежнем месте.
+      // Остальные карточки анимируются уже с учётом выполненной компенсации прокрутки.
+      const firstTop=card===anchorCard?last.top:first.top-appliedScrollAdjustment;
+      const firstLeft=card===anchorCard?last.left:first.left;
+      const dx=firstLeft-last.left;
+      const dy=firstTop-last.top;
+      if(Math.abs(dx)>1||Math.abs(dy)>1){
+        card.animate(
+          [{transform:`translate(${dx}px, ${dy}px)`},{transform:'translate(0, 0)'}],
+          {duration:260,easing:'cubic-bezier(.22,.7,.2,1)'}
+        );
+      }
+    });
+  }
   function updateSummary(){
     const total=currentResults.length;
     if(isFiltered){
@@ -207,7 +352,7 @@
 
     if(expandedId&&!currentResults.some(program=>program.id===expandedId)) expandedId='';
     renderedCount=isFiltered?currentResults.length:Math.min(PAGE_SIZE,currentResults.length);
-    grid.innerHTML=currentResults.slice(0,renderedCount).map(renderCard).join('');
+    renderVisibleCards();
 
     const active=[];
     if(directionFilter) active.push(`направление: ${directionName(directionFilter)}`);
@@ -225,8 +370,7 @@
     if(isFiltered||renderedCount>=currentResults.length) return;
     const oldCount=renderedCount;
     renderedCount=Math.min(currentResults.length,renderedCount+PAGE_SIZE);
-    const nextBatch=currentResults.slice(oldCount,renderedCount);
-    if(nextBatch.length) grid.insertAdjacentHTML('beforeend',nextBatch.map(renderCard).join(''));
+    if(renderedCount>oldCount) renderVisibleCards();
     updateSummary();
   }
   function reset(){
@@ -248,6 +392,10 @@
     if(!card) return;
     const id=card.dataset.programId;
     const opening=expandedId!==id;
+    const cardViewportTop=getLayoutViewportTop(card);
+    // Перестановка существующего узла временно снимает с него фокус.
+    // Сохраняем это состояние, чтобы вернуть фокус без автоматической прокрутки.
+    const shouldRestoreFocus=document.activeElement===button;
 
     if(expandedId){
       const previous=grid.querySelector(`.program-card[data-program-id="${CSS.escape(expandedId)}"]`);
@@ -271,6 +419,10 @@
     if(details) details.hidden=!opening;
     const label=button.querySelector('.program-open-label');
     if(label) label.innerHTML=opening?'Свернуть <span aria-hidden="true">−</span>':'Подробнее <span aria-hidden="true">+</span>';
+    reorderVisibleCards(true,card,cardViewportTop);
+    if(shouldRestoreFocus&&button.isConnected){
+      button.focus({preventScroll:true});
+    }
   });
   window.addEventListener('tvsu:direction-select',event=>{
     directionFilter=event.detail?.direction||'';
@@ -279,6 +431,14 @@
     render();
   });
   window.addEventListener('tvsu:clear-direction',()=>{directionFilter='';render()});
+
+  let lastGridColumnCount=getGridColumnCount();
+  window.addEventListener('resize',()=>{
+    const nextColumnCount=getGridColumnCount();
+    if(nextColumnCount===lastGridColumnCount) return;
+    lastGridColumnCount=nextColumnCount;
+    if(expandedId) reorderVisibleCards(false);
+  });
 
   renderFacultyOptions();
   renderSubjectFilters();
